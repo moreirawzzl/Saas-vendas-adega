@@ -18,3 +18,6 @@ CI aplica 005 e testa isolamento de contatos, FK, unicidade de estorno, imutabil
 
 ## Equipe
 CI aplica 006 e testa grants, RLS de associação, impossibilidade de promoção pelo papel runtime, versão de sessão e matriz pura. Teste manual: proprietário abre caixa; cria vendedor com CLI; vendedor entra e registra venda, confere somente histórico próprio; tenta acessar /financeiro, /produtos, /equipe e /vendas (nega); proprietário remove permissão ou bloqueia; vendedor deve perder sessão e não conseguir vender. Reativar não restaura sessão anterior. Conferir custo ausente dos dados enviados ao PDV. E2E ainda não executado.
+
+## Browser gate
+Workflow Browser operations runs Chromium against a fresh dedicated PostgreSQL 16 database with synthetic accounts only. Tests owner product/stock/cash, seller authorization/own sale, session revocation, reversal and close. Fixtures intentionally refuse other databases. Do not run against personal or commercial data. Browser test outcome pending.

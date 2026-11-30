@@ -55,3 +55,5 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - CI v0.0.7 aprovado (46428916628 e 46428915712).
 - Adicionados vendedor com credenciais individuais e TOTP via CLI, gerenciamento de permissões no painel, acesso a PDV sanitizado e histórico próprio, verificação de permissão e versão de sessão na transação, bloqueio e invalidação de sessão ao alterar permissões. Migração 006, testes de política e SQL. CI da versão nova e E2E pendentes.
 - Pendente: provisionamento por convite web, cargos adicionais, recuperação, step-up recente, relatórios por vendedor, QR, notificações, loja, WhatsApp, entregas, configuração de produção e backup/restore verificado. Não comercializar.
+
+- Adicionado workflow E2E Chromium com banco sintético isolado: login TOTP, cadastro, estoque, caixa, venda, negação financeira ao vendedor, bloqueio de sessão, estorno e fechamento. Primeira execução pendente. Gate não substitui demais testes de concorrência, segurança ou produção.

@@ -1,0 +1,46 @@
+name: Browser operations
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: adega_e2e
+          POSTGRES_PASSWORD: synthetic-e2e-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      ADEGA_E2E: '1'
+      ADEGA_LOCAL_AUTH: '1'
+      E2E_ADMIN_DATABASE_URL: postgresql://postgres:synthetic-e2e-only@127.0.0.1:5432/adega_e2e
+      APP_DATABASE_URL: postgresql://adega_app:synthetic-app-only@127.0.0.1:5432/adega_e2e
+      AUTH_DATABASE_URL: postgresql://adega_auth:synthetic-auth-only@127.0.0.1:5432/adega_e2e
+      AUTH_URL: http://127.0.0.1:3100
+      AUTH_SECRET: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+      ADEGA_TOTP_KEY: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm install --no-audit --no-fund
+      - run: |
+          psql "$E2E_ADMIN_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/provision.sql
+          psql "$E2E_ADMIN_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/provision-auth.sql
+          psql "$E2E_ADMIN_DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "ALTER ROLE adega_app PASSWORD 'synthetic-app-only'; ALTER ROLE adega_auth PASSWORD 'synthetic-auth-only';"
+          for f in packages/db/migrations/[0-9][0-9][0-9]_*.sql; do
+            case "$f" in *.down.sql) continue;; esac
+            psql "$E2E_ADMIN_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: synthetic-browser-failure
+          path: test-results/
+          retention-days: 3

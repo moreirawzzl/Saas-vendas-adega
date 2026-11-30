@@ -10,3 +10,8 @@ coverage/
 *.key
 
 .env.windows-*.tmp
+
+playwright-report/
+test-results/
+*.dump
+*.dump.sha256
