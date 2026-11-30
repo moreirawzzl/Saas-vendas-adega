@@ -18,3 +18,5 @@
 ## 0.0.5
 - Inicialização compatível com Windows: carregamento de .env no processo pai sem flags propagadas ao NODE_OPTIONS.
 - Auth.js atualizado para 5.0.0-beta.32, correção indicada pelo audit. Nova auditoria obrigatória.
+
+- Redesign das telas operacionais, navegação responsiva, gráfico de faturamento real e melhoria do PDV.

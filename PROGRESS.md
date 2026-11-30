@@ -36,3 +36,5 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 ## v0.0.5 — Correção de inicialização
 - v0.0.4: build, typecheck e testes de domínio/credenciais aprovados; Foundation checks (incluindo SQL 003) aprovado. Audit falhou com duas vulnerabilidades críticas transitivas de Auth.js, atualização para beta.32 indicada no log 46411528441.
 - Alterado launcher dev para process.loadEnvFile + spawn sem flags; corrigida causa do erro Windows. Verificação no Windows do usuário ainda pendente. Auth.js atualizado; novo CI pendente.
+
+- Redesign da área de trabalho: chrome, navegação recolhível, menu responsivo, login independente, ícones Lucide, animações CSS respeitando reduced-motion, carrinho sticky e gráfico de receita real de sete dias. Inspeção visual e E2E pendentes.
