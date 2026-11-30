@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {calculatePricing,parseHundredths} from '../packages/core/src/pricing.ts';
+const base={costCents:500n,saleCents:1000n,discountBps:1000n,feeBps:200n,commissionBps:300n,quantity:10n,fixedCents:1000n,targetMarginBps:2000n};
+test('calculate revenue, contribution and net without counting stock twice',()=>{const r=calculatePricing(base);assert.equal(r.revenue,9000n);assert.equal(r.fees,180n);assert.equal(r.commission,270n);assert.equal(r.cost,5000n);assert.equal(r.contribution,3550n);assert.equal(r.net,2550n);assert.equal(r.marginBps,2833n);});
+test('break-even estimate is sufficient even with cent rounding',()=>{const r=calculatePricing(base);assert.ok(calculatePricing({...base,quantity:r.breakEven}).net>=0n);});
+test('target price satisfies target contribution margin',()=>{const r=calculatePricing(base);const n=calculatePricing({...base,saleCents:r.targetPrice,quantity:1n,fixedCents:0n});assert.ok(n.marginBps>=base.targetMarginBps);});
+test('loss, zero revenue and impossible margin',()=>{const r=calculatePricing({...base,saleCents:0n});assert.equal(r.marginBps,null);assert.equal(r.breakEven,null);assert.equal(calculatePricing({...base,targetMarginBps:10000n}).targetPrice,null);});
+test('reject invalid rates, quantities and amounts',()=>{for(const x of [{quantity:0n},{costCents:-1n},{feeBps:10001n},{commissionBps:9900n}])assert.throws(()=>calculatePricing({...base,...x}));});
+test('parse decimal input without floating point',()=>{assert.equal(parseHundredths('12,30'),1230n);assert.equal(parseHundredths('0.01'),1n);assert.throws(()=>parseHundredths('12.345'));assert.throws(()=>parseHundredths('1e3'));});
