@@ -9,3 +9,6 @@ Usar bigint em centavos e quantidades inteiras na primeira camada de domínio. R
 
 # ADR-003 — Escopo RLS
 Papel de execução sem BYPASSRLS, políticas fail-closed, tenant configurado em transação pelo futuro servidor após validar sessão. UUIDs devem ser UUIDv7 gerados pelo servidor na aplicação futura; fixtures SQL são sintéticas. RLS protege contra filtros omitidos, não contra execução arbitrária de SQL pelo próprio papel de aplicação. Não conceder ao cliente acesso SQL.
+
+# ADR-004 — Primeira interface executável
+Next.js App Router com dependências diretas fixadas, React e CSS com tokens já existentes. Tailwind/shadcn e lockfile pendentes devido à indisponibilidade do registro npm no ambiente de autoria. A primeira tela e calculadora são públicas, sem dados ou mutações; servidor de desenvolvimento limitado a loopback. Não simular login nem habilitar módulos de dados antes de validar autenticação e banco. Preço-alvo e ponto de equilíbrio conservadores para compensar arredondamentos de centavos.

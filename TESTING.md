@@ -1,2 +1,5 @@
 # Testes
 `npm test` executa testes unitários locais; `npm run typecheck` valida os tipos dos módulos implementados. `npm run test:isolation` requer PostgreSQL em banco descartável, provisionamento e migração descritos no README. O teste SQL verifica isolamento de leitura e escrita em produto, ausência de contexto e privilégios do papel runtime. Ainda faltam testes de todas as tabelas, filas, cache, arquivos, rotas, sessão, e2e, carga, concorrência, segurança e acessibilidade. Consulte PROGRESS.md.
+
+## Web v0.0.2
+Execute `npm install`, `npm test`, `npm run typecheck`, `npm run build`. Após build, `npm run typecheck:web`. Teste manual: abrir a calculadora, informar custo 5, preço 10, quantidade 10, desconto 10%, taxa 2%, comissão 3%, despesas 10. Resultado esperado R$ 25,50; receita R$ 90,00; margem 28,33%. Alterne o tema, limpe o formulário, teste entradas inválidas e largura de 360 px. A validação manual e os testes E2E ainda estão pendentes.

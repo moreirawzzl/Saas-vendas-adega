@@ -15,3 +15,9 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Next.js, Turborepo, Prisma, Auth.js, Redis, BullMQ, Argon2id, sessões e 2FA não instalados nem implementados. Política pura depende de resolver de identidade confiável ainda não criado. Não há app executável, servidor, checkout ou integração real.
 - RLS não verificada em banco, auditoria sem cadeia de hash, outbox sem relay, teste de concorrência e idempotência transacional pendentes. Sem rotas, teste e2e, backup ou revisão de segurança.
 - Próximo passo: configurar ambiente local com dependências e PostgreSQL descartável, executar testes de isolamento, implementar integração real de autenticação e persistência e completar gates da fase 1.
+
+## v0.0.2 — Web e calculadora
+- Implementado: Next.js, interface responsiva, tema claro/escuro, navegação real e calculadora de vendas em centavos, endpoint de saúde HTTP.
+- Seis testes adicionais de domínio. Build e checagem web pendentes de CI; o ambiente local não resolve npm. Não declarar aprovação até conferir resultado.
+- CI inicial v0.0.1: aprovado (run 46408378927), incluindo RLS; usuário confirmou 10 testes e typecheck no Windows.
+- Pendente: Auth.js, login, 2FA, persistência, Prisma, design system completo, lockfile, CSP, acessibilidade automatizada, PDV e demais módulos. Nenhum dado comercial é armazenado pela calculadora.
