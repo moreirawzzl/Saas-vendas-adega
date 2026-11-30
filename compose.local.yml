@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: adega_dev
+      POSTGRES_USER: adega_local_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run db:local:init}
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - adega_dev_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adega_local_admin -d adega_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  adega_dev_db:
