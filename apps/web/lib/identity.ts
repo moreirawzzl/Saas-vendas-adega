@@ -20,12 +20,13 @@ export async function login(credentials:Partial<Record<string,unknown>>){
  if(!account||!account.active||!goodPassword){await failure(account?.id);return null}
  const secret=decryptTotp(account.totp_encrypted,process.env.ADEGA_TOTP_KEY!,account.id);
  const step=matchTotp(secret,credentials.otp);
- if(step===null||!await membership(account.tenant_id,account.id)){await failure(account.id);return null}
+ const member=await membership(account.tenant_id,account.id);
+ if(step===null||!member){await failure(account.id);return null}
  const sid=newSessionToken();
  const ok=await withDb('identity',async c=>{await c.query('BEGIN');try{
  const updated=await c.query('UPDATE identity.account SET last_totp_step=$1 WHERE id=$2 AND active AND last_totp_step<$1',[step,account.id]);
  if(updated.rowCount!==1){await c.query('ROLLBACK');return false}
- await c.query("INSERT INTO identity.session(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '8 hours')",[digest(sid),account.id]);
+ await c.query("INSERT INTO identity.session(token_hash,account_id,expires_at,membership_version) VALUES($1,$2,now()+interval '8 hours',$3)",[digest(sid),account.id,member.session_version]);
  await c.query("INSERT INTO identity.auth_event(account_id,event) VALUES($1,'login_success')",[account.id]);
  await c.query('COMMIT');return true;
  }catch(e){await c.query('ROLLBACK');throw e}});
@@ -36,10 +37,10 @@ async function failure(id?:string){await withDb('identity',async c=>{await c.que
 export async function resolveSession(sid:unknown){
  if(!authEnabled()||typeof sid!=='string'||!(/^[A-Za-z0-9_-]{43}$/.test(sid)))return null;
  const account=await withDb('identity',async c=>(await c.query(`UPDATE identity.session s SET last_seen_at=now() FROM identity.account a
- WHERE s.account_id=a.id AND s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now() AND s.last_seen_at>now()-interval '30 minutes' AND a.active RETURNING a.id,a.tenant_id`,[digest(sid)])).rows[0] as {id:string;tenant_id:string}|undefined);
+ WHERE s.account_id=a.id AND s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now() AND s.last_seen_at>now()-interval '30 minutes' AND a.active RETURNING a.id,a.tenant_id,s.membership_version`,[digest(sid)])).rows[0] as {id:string;tenant_id:string;membership_version:number}|undefined);
  if(!account)return null;
- const member=await membership(account.tenant_id,account.id);if(!member)return null;
- return {id:account.id,tenantId:account.tenant_id,role:member.role,tenantName:member.name};
+ const member=await membership(account.tenant_id,account.id);if(!member||member.session_version!==account.membership_version)return null;
+ return {id:account.id,tenantId:account.tenant_id,role:member.role,tenantName:member.name,canSell:member.can_sell,canViewOwnSales:member.can_view_own_sales,sessionVersion:member.session_version,displayName:member.display_name};
 }
 export async function revokeSession(sid:unknown){
  if(!authEnabled()||typeof sid!=='string'||!(/^[A-Za-z0-9_-]{43}$/.test(sid)))return;

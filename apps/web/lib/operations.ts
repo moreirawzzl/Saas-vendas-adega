@@ -4,20 +4,22 @@ import type {PoolClient} from 'pg';
 import {redirect} from 'next/navigation';
 import {auth} from '../auth';
 import {authEnabled,withDb} from './db';
+import {staffAllows,type StaffAction} from '../../../packages/auth/src/staff-policy';
 import {parseHundredths} from '../../../packages/core/src/pricing';
 export class OperationError extends Error {}
-export async function requireOwner(){
+export async function requireAccess(action:StaffAction){
  if(!authEnabled())redirect('/login');
  const s=await auth();if(!s?.user?.id)redirect('/login');
- if(s.user.role!=='owner')redirect('/painel?erro=permissao');
+ if(!staffAllows({role:s.user.role,active:true,canSell:s.user.canSell,canViewOwnSales:s.user.canViewOwnSales},action))redirect('/painel?erro=permissao');
  return s.user;
 }
+export async function requireOwner(){return requireAccess('owner')}
 export type Owner=Awaited<ReturnType<typeof requireOwner>>;
-export async function tx<T>(actor:Owner,fn:(c:PoolClient)=>Promise<T>){
+export async function tx<T>(actor:Owner,fn:(c:PoolClient)=>Promise<T>,action:StaffAction='owner'){
  return withDb('business',async c=>{await c.query('BEGIN');try{
  await c.query("SELECT set_config('app.tenant_id',$1,true)",[actor.tenantId]);
- const m=await c.query("SELECT 1 FROM app.membership WHERE tenant_id=$1 AND user_id=$2 AND role='owner' AND active",[actor.tenantId,actor.id]);
- if(!m.rowCount)throw new OperationError('Acesso não autorizado.');
+ const m=await c.query("SELECT role,active,can_sell,can_view_own_sales,session_version FROM app.membership WHERE tenant_id=$1 AND user_id=$2",[actor.tenantId,actor.id]);
+ const grant=m.rows[0];if(!grant||grant.session_version!==actor.sessionVersion||!staffAllows({role:grant.role,active:grant.active,canSell:grant.can_sell,canViewOwnSales:grant.can_view_own_sales},action))throw new OperationError('Acesso não autorizado.');
  const out=await fn(c);await c.query('COMMIT');return out;
  }catch(e){await c.query('ROLLBACK');throw e}});
 }
@@ -79,7 +81,7 @@ export async function registerSale(a:Owner,f:FormData){
  await audit(c,a,'sale.record',saleId);
  await c.query("INSERT INTO app.outbox_event(tenant_id,id,event_type,payload) VALUES($1,$2,'sale.recorded',$3::jsonb)",[a.tenantId,randomUUID(),JSON.stringify({saleId})]);
  return saleId;
- });
+ },'sell');
 }
 export async function dashboard(a:Owner){return tx(a,async c=>{
  const s=await c.query("SELECT count(*)::int AS sales,coalesce(sum(total_cents),0)::text AS total,coalesce(sum(total_cents-cost_cents),0)::text AS gross FROM app.sale s WHERE tenant_id=$1 AND NOT EXISTS(SELECT 1 FROM app.sale_reversal r WHERE r.tenant_id=s.tenant_id AND r.sale_id=s.id) AND created_at >= date_trunc('day',now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'",[a.tenantId]);

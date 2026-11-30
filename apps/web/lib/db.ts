@@ -15,7 +15,7 @@ export async function withDb<T>(kind:'identity'|'business',fn:(c:PoolClient)=>Pr
 export async function membership(tenantId:string,accountId:string){
  return withDb('business',async c=>{await c.query('BEGIN');try{
  await c.query("SELECT set_config('app.tenant_id',$1,true)",[tenantId]);
- const r=await c.query("SELECT m.role,t.name FROM app.membership m JOIN app.tenant t ON t.id=m.tenant_id WHERE m.tenant_id=$1 AND m.user_id=$2 AND m.active",[tenantId,accountId]);
- await c.query('COMMIT');return r.rows[0] as {role:string;name:string}|undefined;
+ const r=await c.query("SELECT m.role,t.name,m.can_sell,m.can_view_own_sales,m.session_version,m.display_name FROM app.membership m JOIN app.tenant t ON t.id=m.tenant_id WHERE m.tenant_id=$1 AND m.user_id=$2 AND m.active",[tenantId,accountId]);
+ await c.query('COMMIT');return r.rows[0] as {role:string;name:string;can_sell:boolean;can_view_own_sales:boolean;session_version:number;display_name:string}|undefined;
  }catch(e){await c.query('ROLLBACK');throw e}});
 }
