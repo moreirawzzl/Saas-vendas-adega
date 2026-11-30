@@ -26,7 +26,9 @@
     "db:windows:update": "node scripts/update-windows.mjs",
     "db:windows:seller": "node scripts/setup-windows.mjs seller",
     "db:seller": "node --env-file=.env scripts/create-seller.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "db:windows:backup": "node scripts/backup-windows.mjs",
+    "db:windows:rotate-2fa": "node scripts/setup-windows.mjs rotate-2fa"
   },
   "dependencies": {
     "next": "16.4.6",

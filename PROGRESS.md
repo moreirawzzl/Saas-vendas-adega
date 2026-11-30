@@ -57,3 +57,5 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Pendente: provisionamento por convite web, cargos adicionais, recuperação, step-up recente, relatórios por vendedor, QR, notificações, loja, WhatsApp, entregas, configuração de produção e backup/restore verificado. Não comercializar.
 
 - Adicionado workflow E2E Chromium com banco sintético isolado: login TOTP, cadastro, estoque, caixa, venda, negação financeira ao vendedor, bloqueio de sessão, estorno e fechamento. Primeira execução pendente. Gate não substitui demais testes de concorrência, segurança ou produção.
+
+- Backup local Windows implementado por pg_dump custom, verificação por pg_restore --list e checksum, fora do repo; rotação administrativa de TOTP com revogação das sessões adicionada. Testes no Windows pendentes; backup automático, criptografia/armazenamento externo e restauração ensaiada ainda pendentes. CI código e SQL de f369944 aprovado; gate browser da revisão seguinte ainda não concluído.
