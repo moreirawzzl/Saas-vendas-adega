@@ -1,7 +1,7 @@
 {
   "name": "adega-saas",
   "private": true,
-  "version": "0.0.3",
+  "version": "0.0.4",
   "type": "module",
   "packageManager": "pnpm@10.11.0",
   "engines": {
@@ -19,7 +19,8 @@
     "db:owner": "node --env-file=.env scripts/create-owner.mjs",
     "test:auth": "node --test tests/auth/*.test.mjs",
     "db:local:init": "node scripts/init-local.mjs",
-    "db:local:setup": "node --env-file=.env scripts/setup-local.mjs"
+    "db:local:setup": "node --env-file=.env scripts/setup-local.mjs",
+    "db:operations:migrate": "node --env-file=.env scripts/migrate-operations.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
