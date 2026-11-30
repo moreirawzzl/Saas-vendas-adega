@@ -12,7 +12,8 @@ CREATE TABLE identity.account (
  last_totp_step bigint NOT NULL DEFAULT -1,
  active boolean NOT NULL DEFAULT true,
  created_at timestamptz NOT NULL DEFAULT now(),
- UNIQUE(tenant_slug,email), UNIQUE(tenant_id,id)
+ UNIQUE(tenant_slug,email), UNIQUE(tenant_id,id),
+ FOREIGN KEY(tenant_id,id) REFERENCES app.membership(tenant_id,user_id)
 );
 CREATE TABLE identity.session (
  token_hash text PRIMARY KEY CHECK(token_hash ~ '^[0-9a-f]{64}$'),

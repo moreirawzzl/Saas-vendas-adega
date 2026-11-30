@@ -21,3 +21,8 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Seis testes adicionais de domínio. Build e checagem web pendentes de CI; o ambiente local não resolve npm. Não declarar aprovação até conferir resultado.
 - CI inicial v0.0.1: aprovado (run 46408378927), incluindo RLS; usuário confirmou 10 testes e typecheck no Windows.
 - Pendente: Auth.js, login, 2FA, persistência, Prisma, design system completo, lockfile, CSP, acessibilidade automatizada, PDV e demais módulos. Nenhum dado comercial é armazenado pela calculadora.
+
+## v0.0.3 — Identidade e autenticação local
+- CI v0.0.2 aprovado: Foundation checks 46409550392 e Web foundation 46409550341. Build e checagem de tipos passaram.
+- Implementado nesta versão: esquema identity separado, role adega_auth sem acesso comercial, Argon2id, TOTP criptografado e proteção contra replay, sessões com hash, inatividade e validade absoluta, Auth.js, login e painel protegido em desenvolvimento, comandos de criação de proprietário e PostgreSQL local. Novos testes unitários de credenciais e SQL de privilégios. Resultado desta versão pendente do CI e de teste E2E local.
+- Pendente: configuração real do ambiente do usuário, validação E2E, cadastro público, recuperação, Google, OTP WhatsApp, passkeys, gerenciamento de sessões/cargos, step-up recente, rotação de chaves, bloqueio de senhas vazadas, IP limiter/Redis, limites e limpeza de buckets, auditoria completa, Prisma, estoque e PDV. Não publicar em produção.

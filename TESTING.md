@@ -3,3 +3,6 @@
 
 ## Web v0.0.2
 Execute `npm install`, `npm test`, `npm run typecheck`, `npm run build`. Após build, `npm run typecheck:web`. Teste manual: abrir a calculadora, informar custo 5, preço 10, quantidade 10, desconto 10%, taxa 2%, comissão 3%, despesas 10. Resultado esperado R$ 25,50; receita R$ 90,00; margem 28,33%. Alterne o tema, limpe o formulário, teste entradas inválidas e largura de 360 px. A validação manual e os testes E2E ainda estão pendentes.
+
+## Auth v0.0.3
+Após npm install, `npm run test:auth`. CI executa provision-auth, migration 002 e auth-isolation.sql. Teste manual obrigatório: seguir README, criar proprietário, entrar com novo TOTP, rejeitar senha incorreta, repetir código utilizado, sair e acessar /painel, confirmar redirecionamento. Testar duas adegas e credenciais com identificador errado. Os testes E2E completos ainda não foram executados.

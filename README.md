@@ -1,5 +1,5 @@
-# Adega SaaS — fundação parcial 0.0.2
-Plataforma de gestão comercial multi-tenant. **Não é uma aplicação pronta para uso**. O repositório contém código de domínio executável, políticas de autorização isoladas e SQL inicial não validado em PostgreSQL. Possui interface inicial e calculadora independente; não possui login, PDV, integrações ou deploy. RLS inicial aprovado em CI.
+# Adega SaaS — fundação parcial 0.0.3
+Plataforma de gestão comercial multi-tenant. **Não é uma aplicação pronta para uso**. O repositório contém código de domínio executável, políticas de autorização isoladas e SQL inicial não validado em PostgreSQL. Possui interface inicial, calculadora independente e login local com segundo fator em validação. Não possui PDV, integrações ou deploy. RLS inicial aprovado em CI.
 
 ## Verificar código disponível
 Requer Node.js 22.16+ e TypeScript 5.8.3 instalado para a checagem de tipos.
@@ -17,3 +17,21 @@ Instalar pnpm e stack com acesso ao registro, travar versões e lockfile, valida
 
 ## Abrir interface local (Windows ou Linux)
 Na raiz: `npm install` e `npm run dev`. Abra http://localhost:3000. Caso a porta esteja ocupada, use `npm run dev -- --port 3001`. A calculadora não necessita de banco. Para verificar: `npm test`, `npm run typecheck`, `npm run typecheck:web` e `npm run build`. Não usar em produção. O lockfile ainda precisa ser gerado e revisado; dependências transitivas não estão travadas.
+
+## Testar login local (opcional; PostgreSQL 16 necessário)
+O site e a calculadora funcionam sem banco. Para autenticação, a opção automatizada requer Docker Compose ativo, sem custo de serviço externo. Use apenas um banco local descartável, nunca dados reais:
+
+```sh
+npm install
+npm run db:local:init
+docker compose -f compose.local.yml up -d --wait
+npm run db:local:setup
+npm run db:owner
+npm run dev
+```
+
+O comando init cria .env com segredos aleatórios sem sobrescrever arquivo existente. Setup cria roles separadas e aplica 001/002 uma vez; recusa banco existente. Se falhar parcialmente, não apague volumes nem rode novamente às cegas; inspecione o estado. O comando owner solicita nome, identificador, email e senha oculta (12+ caracteres). Adicione a chave exibida manualmente a um aplicativo autenticador (TOTP/SHA1/6 dígitos/30 segundos), confirme um código e aguarde o próximo antes de entrar em http://localhost:3000/login. Não compartilhe a chave, senha ou .env. O login é permitido somente em NODE_ENV=development com ADEGA_LOCAL_AUTH=1. Em outra porta, ajuste AUTH_URL no .env antes de iniciar. Para encerrar o banco, `docker compose -f compose.local.yml stop` preserva os dados.
+
+Sem Docker: PostgreSQL 16 local instalado e roles de runtime sem privilégios elevados; configure .env com URLs e chaves aleatórias, aplique provision.sql e 001 em banco novo, provision-auth.sql e `npm run db:auth:migrate`, então `npm run db:owner`. Não use a URL administrativa como URL de runtime. Para uma instalação anterior com 001 aplicada, aplique somente provision-auth.sql e 002. Nunca reaplique 001 sobre dados existentes.
+
+Autenticação ainda é uma etapa de desenvolvimento: login, painel protegido, expiração e revogação implementados; sem recuperação, Google, OTP WhatsApp, passkeys, cadastro público, administração de usuários, rate limit por IP, CSP completa, auditoria encadeada ou E2E. Não fazer deploy. Auth.js usa JWT criptografado somente como transporte do identificador aleatório da sessão; o banco revalida a sessão e associação a cada acesso.

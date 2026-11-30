@@ -6,3 +6,7 @@
 - Interface local Next.js responsiva e tema persistido.
 - Calculadora de vendas, taxas, comissão, resultado, margem, preço-alvo e volume de equilíbrio; seis testes de domínio.
 - Endpoint de saúde e job CI de build.
+
+## 0.0.3
+- Login local Auth.js com senha Argon2id e TOTP, sessão persistente revogável, esquema de identidade e papel separado.
+- CLI para provisionar proprietário e PostgreSQL local opcional; testes de credenciais e isolamento.
