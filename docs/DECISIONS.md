@@ -24,3 +24,6 @@ Referências consultadas: https://linear.app/now/behind-the-latest-design-refres
 
 # ADR-008 — Caixa e resumo financeiro inicial
 Um turno aberto por adega, serializado por advisory lock também utilizado na venda e despesa. Vendas legadas permanecem sem turno. Despesas pagas em dinheiro exigem turno aberto e data corrente; anulações preservam histórico e não modificam turno fechado. Balanço usa custo histórico de vendas, exclui despesas anuladas e não duplica compra de mercadoria. Não é contabilidade de partidas dobradas. Sem estorno de vendas ou conciliação nesta etapa. Migração incremental preserva dados existentes.
+
+# ADR-009 — Contatos e estorno integral
+Contato segregado por tenant e tipo; aplicação valida tipo e estado ativo antes de novo vínculo. Arquivamento mantém vínculos históricos; não equivale a exclusão LGPD. Estorno apenas pelo proprietário e no caixa aberto original; operador confirma devolução integral do pagamento e de mercadoria revendável. Um evento imutável por venda, com lock de caixa, ajustes de estoque, auditoria e outbox na mesma transação. Não executar reembolso externo; exclusão do agregado pela data original, sem contabilidade de partidas dobradas. Step-up recente e estorno pós-fechamento pendentes.

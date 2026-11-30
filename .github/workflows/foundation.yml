@@ -40,3 +40,6 @@ jobs:
 
       - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/migrations/004_finance.sql
       - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/tests/finance-isolation.sql
+
+      - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/migrations/005_relationships.sql
+      - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/tests/relationships-isolation.sql

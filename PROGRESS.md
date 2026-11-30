@@ -45,3 +45,8 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - CI v0.0.5: build, tipos, testes, SQL e audit aprovados (46413817120, 46413816974). Usuário confirmou PostgreSQL nativo e criação de proprietário; login e fluxo operacional ainda não confirmados.
 - Implementado: abertura/fechamento de caixa, venda vinculada ao turno, resumo por pagamento, saldo físico, diferenças, despesas operacionais pagas por categoria, anulação auditada sem apagar histórico, balanço mensal de receita/custo/despesas, migração 004 incremental e novos testes. CI e E2E desta versão pendentes.
 - Pendentes: estornos de venda, sangria/suprimento, contabilidade de partidas dobradas, custo médio/lotes, conciliação, equipe e clientes, onboarding e hospedagem, integrações e demais requisitos. Não é pronto para comercialização.
+
+## v0.0.7 — Clientes, fornecedores e estorno
+- CI v0.0.6 aprovado (46421179814 e 46421179757).
+- Implementado cadastro, edição, busca e arquivamento de contatos, vínculo cliente-venda e fornecedor-produto; estorno integral auditado, transacional, idempotente e limitado a turno aberto, ajuste de estoque e exclusão da venda estornada dos indicadores e caixa. Migração 005 e testes SQL. Build e E2E desta versão pendentes.
+- Pendentes: equipe/RBAC operacional, estorno em turno fechado/parcial, integração real de reembolso, step-up recente, LGPD (exportação/eliminação), paginação, fornecedores/compras completos, QR, loja, WhatsApp, hospedagem. Não comercializar.

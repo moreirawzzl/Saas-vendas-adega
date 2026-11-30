@@ -1,0 +1,28 @@
+BEGIN;
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000001',true);
+INSERT INTO app.tenant(id,slug,name) VALUES('00000000-0000-7000-8000-000000000001','relationships-a','Synthetic A');
+INSERT INTO app.membership(tenant_id,id,user_id,role) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000011','00000000-0000-7000-8000-000000000012','owner');
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000002',true);
+INSERT INTO app.tenant(id,slug,name) VALUES('00000000-0000-7000-8000-000000000002','relationships-b','Synthetic B');
+INSERT INTO app.contact(tenant_id,id,kind,name) VALUES('00000000-0000-7000-8000-000000000002','00000000-0000-7000-8000-000000000021','customer','Other tenant');
+SET LOCAL ROLE adega_app;
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000001',true);
+INSERT INTO app.contact(tenant_id,id,kind,name) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000013','customer','Synthetic customer'),('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000014','supplier','Synthetic supplier');
+INSERT INTO app.product(tenant_id,id,sku,name,price_cents,cost_cents,on_hand,supplier_id) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000015','SYN','Synthetic item',1000,600,9,'00000000-0000-7000-8000-000000000014');
+INSERT INTO app.cash_shift(tenant_id,id,opened_by,opening_cents) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000016','00000000-0000-7000-8000-000000000012',5000);
+INSERT INTO app.sale(tenant_id,id,actor_id,request_hash,payment_method,total_cents,cost_cents,cash_shift_id,customer_id) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000017','00000000-0000-7000-8000-000000000012',repeat('d',64),'cash',1000,600,'00000000-0000-7000-8000-000000000016','00000000-0000-7000-8000-000000000013');
+INSERT INTO app.sale_item(tenant_id,sale_id,product_id,name_snapshot,quantity,unit_price_cents,unit_cost_cents) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000017','00000000-0000-7000-8000-000000000015','Synthetic item',1,1000,600);
+INSERT INTO app.sale_reversal(tenant_id,sale_id,actor_id,reason) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000017','00000000-0000-7000-8000-000000000012','Synthetic refund');
+UPDATE app.product SET on_hand=on_hand+1 WHERE id='00000000-0000-7000-8000-000000000015';
+INSERT INTO app.stock_ledger(tenant_id,id,product_id,delta,reason,actor_id,sale_id) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000018','00000000-0000-7000-8000-000000000015',1,'Synthetic refund','00000000-0000-7000-8000-000000000012','00000000-0000-7000-8000-000000000017');
+DO $$ DECLARE n integer; BEGIN
+ IF (SELECT count(*) FROM app.contact)<>2 THEN RAISE EXCEPTION 'Cross tenant contacts'; END IF;
+ IF (SELECT count(*) FROM app.sale s WHERE NOT EXISTS(SELECT 1 FROM app.sale_reversal r WHERE r.tenant_id=s.tenant_id AND r.sale_id=s.id))<>0 THEN RAISE EXCEPTION 'Reversal not excluded'; END IF;
+ IF (SELECT on_hand FROM app.product)<>10 THEN RAISE EXCEPTION 'Stock not restored'; END IF;
+ UPDATE app.contact SET active=false WHERE id='00000000-0000-7000-8000-000000000021'; GET DIAGNOSTICS n=ROW_COUNT; IF n<>0 THEN RAISE EXCEPTION 'Cross tenant update'; END IF;
+ BEGIN INSERT INTO app.sale_reversal(tenant_id,sale_id,actor_id,reason) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000017','00000000-0000-7000-8000-000000000012','Duplicate'); RAISE EXCEPTION 'Duplicate reversal'; EXCEPTION WHEN unique_violation THEN NULL; END;
+ BEGIN UPDATE app.product SET supplier_id='00000000-0000-7000-8000-000000000021'; RAISE EXCEPTION 'Cross tenant contact link'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+ BEGIN DELETE FROM app.sale_reversal; RAISE EXCEPTION 'Deletion granted'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
+ROLLBACK;

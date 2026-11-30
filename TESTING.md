@@ -12,3 +12,6 @@ CI executa migration 003 e operations-isolation.sql; valida RLS, privilégios, r
 
 ## Caixa e financeiro
 CI aplica 004 e valida isolamento, caixa único, saldo, integridade referencial e privilégios. Teste manual: abrir com R$50, vender R$20 em dinheiro, lançar despesa R$10 em dinheiro, conferir saldo R$60, fechar com R$59 e justificativa. Confirmar que Pix/cartão não aumentam saldo físico e que PDV exige novo caixa. Conferir balanço mensal e histórico legado. E2E ainda pendente.
+
+## Clientes, fornecedores e estorno
+CI aplica 005 e testa isolamento de contatos, FK, unicidade de estorno, imutabilidade e reconciliação de exemplo; não substitui E2E. Teste manual: cadastrar fornecedor e vincular produto, cadastrar cliente e selecioná-lo no PDV, vender 1 unidade por dinheiro, estornar no caixa aberto após devolver pagamento e produto, confirmar reposição de uma unidade e redução de receita/caixa, repetir solicitação e verificar que estoque não aumenta novamente. Arquivar contato e conferir que permanece no histórico; tentar estornar após fechar caixa (deve rejeitar).

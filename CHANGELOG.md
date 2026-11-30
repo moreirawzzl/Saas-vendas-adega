@@ -27,3 +27,8 @@
 - Controle de caixa com abertura, fechamento, conferência por meio de pagamento e divergências.
 - Despesas pagas, correção auditada e balanço operacional mensal.
 - Migração incremental 004 sem reset de banco e testes financeiros.
+
+## 0.0.7
+- Cadastros de clientes e fornecedores, vínculos com PDV e produtos, arquivamento.
+- Estorno integral manual com devolução de estoque e atualização de indicadores e caixa.
+- Migração incremental 005 e teste SQL de isolamento.
