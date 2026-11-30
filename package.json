@@ -1,7 +1,7 @@
 {
   "name": "adega-saas",
   "private": true,
-  "version": "0.0.4",
+  "version": "0.0.5",
   "type": "module",
   "packageManager": "pnpm@10.11.0",
   "engines": {
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test:isolation": "bash packages/db/tests/run.sh",
     "db:migrate": "bash packages/db/migrate.sh",
-    "dev": "node --env-file-if-exists=.env node_modules/next/dist/bin/next dev apps/web --hostname 127.0.0.1",
+    "dev": "node scripts/dev.mjs",
     "build": "next build apps/web",
     "typecheck:web": "tsc --noEmit -p apps/web/tsconfig.json",
     "db:auth:migrate": "node --env-file=.env scripts/migrate-auth.mjs",
@@ -26,7 +26,7 @@
     "next": "16.4.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "next-auth": "5.0.0-beta.30",
+    "next-auth": "5.0.0-beta.32",
     "pg": "8.16.3",
     "@node-rs/argon2": "2.0.2",
     "server-only": "0.0.1"

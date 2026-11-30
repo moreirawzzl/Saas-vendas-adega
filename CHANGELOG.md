@@ -14,3 +14,7 @@
 ## 0.0.4
 - Página inicial operacional, produtos, estoque, PDV manual, histórico de vendas, indicadores reais e alertas de reposição.
 - Migração 003, transações de vendas, snapshots e testes SQL de isolamento.
+
+## 0.0.5
+- Inicialização compatível com Windows: carregamento de .env no processo pai sem flags propagadas ao NODE_OPTIONS.
+- Auth.js atualizado para 5.0.0-beta.32, correção indicada pelo audit. Nova auditoria obrigatória.

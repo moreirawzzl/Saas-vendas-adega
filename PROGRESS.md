@@ -32,3 +32,7 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Implementados serviços reais PostgreSQL para proprietário: cadastro/edição de produto, movimentação de estoque auditada, venda presencial manual com carrinho, registro imutável de itens/preços/custos, transação com locks, idempotência de venda, histórico, indicadores e alertas de estoque baixo. Testes SQL adicionados; E2E ainda pendente.
 - v0.0.3: build, teste de credenciais, unitários e typecheck passaram, npm audit falhou no run 46410727674. Resultado v0.0.4 ainda pendente. Não contornar o gate.
 - Pendente: produção e onboarding assistido, correção de dependências, E2E real, concorrência 100 compras, funcionários e RBAC granular, expedição, pagamentos integrados, cancelamentos, caixa, contabilidade, despesas, bot, e-commerce, emissão fiscal, backup/monitoramento e demais requisitos. Não é versão comercial pronta.
+
+## v0.0.5 — Correção de inicialização
+- v0.0.4: build, typecheck e testes de domínio/credenciais aprovados; Foundation checks (incluindo SQL 003) aprovado. Audit falhou com duas vulnerabilidades críticas transitivas de Auth.js, atualização para beta.32 indicada no log 46411528441.
+- Alterado launcher dev para process.loadEnvFile + spawn sem flags; corrigida causa do erro Windows. Verificação no Windows do usuário ainda pendente. Auth.js atualizado; novo CI pendente.
