@@ -1,0 +1,16 @@
+{
+  "name": "adega-saas",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "packageManager": "pnpm@10.11.0",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:isolation": "bash packages/db/tests/run.sh",
+    "db:migrate": "bash packages/db/migrate.sh"
+  }
+}

@@ -1,0 +1,17 @@
+# Progresso — 30/11/2026
+Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacionalmente.
+
+## Implementado e testado
+- 10 testes unitários de domínio/autorização (Node 22.16.0): 10 aprovados, 0 falhas. Inclui teste puro de 30 → 20 unidades, não é uma compra real por três canais.
+- Rateio de 1.000 totais em centavos; regras de reserva, conversão e limites.
+- TypeScript 5.8.3 strict: `tsc --noEmit` aprovado para os módulos existentes.
+
+## Implementado sem teste real
+- SQL inicial de RLS com sete tabelas, role runtime somente leitura, migração de rollback destrutiva para banco descartável, teste SQL e workflow de CI inicial. Sem PostgreSQL/psql disponível; sem CI remoto executado.
+- Tokens CSS de tema claro/escuro; sem renderização ou auditoria de acessibilidade.
+
+## Pendências e riscos
+- pnpm, Docker, psql ausentes; conexão ao registry.npmjs.org retornou EAI_AGAIN. Sem instalação ou lockfile; sem scan de dependências/secrets/SAST, lint completo ou build web.
+- Next.js, Turborepo, Prisma, Auth.js, Redis, BullMQ, Argon2id, sessões e 2FA não instalados nem implementados. Política pura depende de resolver de identidade confiável ainda não criado. Não há app executável, servidor, checkout ou integração real.
+- RLS não verificada em banco, auditoria sem cadeia de hash, outbox sem relay, teste de concorrência e idempotência transacional pendentes. Sem rotas, teste e2e, backup ou revisão de segurança.
+- Próximo passo: configurar ambiente local com dependências e PostgreSQL descartável, executar testes de isolamento, implementar integração real de autenticação e persistência e completar gates da fase 1.

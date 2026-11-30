@@ -1,0 +1,3 @@
+# Arquitetura
+Especificação integral em docs/SPECIFICATION.md. apps/web (Next.js), apps/worker (BullMQ), apps/bot (Cloud API); packages/core (regras puras), packages/auth (políticas), packages/db (SQL e futuro Prisma), packages/ui (tokens). Todas as mutações futuras devem passar por serviços transacionais. Outbox e consumidor idempotente ainda não implementados. Um escopo de tenant validado no servidor deve ser instalado por transação usando set_config('app.tenant_id', valor, true), parametrizado. Nunca usar o tenant informado pelo cliente como autoridade.
+O escopo do superadmin exige fluxo de suporte separado e auditado, ainda pendente.

@@ -1,0 +1,2 @@
+# Testes
+`npm test` executa testes unitários locais; `npm run typecheck` valida os tipos dos módulos implementados. `npm run test:isolation` requer PostgreSQL em banco descartável, provisionamento e migração descritos no README. O teste SQL verifica isolamento de leitura e escrita em produto, ausência de contexto e privilégios do papel runtime. Ainda faltam testes de todas as tabelas, filas, cache, arquivos, rotas, sessão, e2e, carga, concorrência, segurança e acessibilidade. Consulte PROGRESS.md.
