@@ -27,3 +27,6 @@ Um turno aberto por adega, serializado por advisory lock também utilizado na ve
 
 # ADR-009 — Contatos e estorno integral
 Contato segregado por tenant e tipo; aplicação valida tipo e estado ativo antes de novo vínculo. Arquivamento mantém vínculos históricos; não equivale a exclusão LGPD. Estorno apenas pelo proprietário e no caixa aberto original; operador confirma devolução integral do pagamento e de mercadoria revendável. Um evento imutável por venda, com lock de caixa, ajustes de estoque, auditoria e outbox na mesma transação. Não executar reembolso externo; exclusão do agregado pela data original, sem contabilidade de partidas dobradas. Step-up recente e estorno pós-fechamento pendentes.
+
+# ADR-010 — Acesso de vendedor
+Concessões explícitas can_sell e can_view_own_sales; proprietário continua com acesso integral, demais cargos negados. Verificação server-side no resolver e novamente em transação com lock de associação, versão de sessão invalida permissões anteriores inclusive após reativação. A consulta de PDV retorna preço e saldo, não custo; histórico filtra actor_id no servidor. Provisionamento via CLI administrativa temporária, nunca pelo cliente comercial. Convite web, outros cargos, step-up e E2E pendentes. Nenhuma liberação para produção.

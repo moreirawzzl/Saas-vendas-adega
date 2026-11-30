@@ -32,3 +32,7 @@
 - Cadastros de clientes e fornecedores, vínculos com PDV e produtos, arquivamento.
 - Estorno integral manual com devolução de estoque e atualização de indicadores e caixa.
 - Migração incremental 005 e teste SQL de isolamento.
+
+## 0.0.8
+- Vendedores individuais com login e TOTP, permissões de PDV e histórico próprio, bloqueio e invalidação de sessões.
+- Painel de equipe, catálogo sanitizado para vendedor, migração incremental 006 e testes de autorização.

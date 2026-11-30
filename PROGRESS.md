@@ -50,3 +50,8 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - CI v0.0.6 aprovado (46421179814 e 46421179757).
 - Implementado cadastro, edição, busca e arquivamento de contatos, vínculo cliente-venda e fornecedor-produto; estorno integral auditado, transacional, idempotente e limitado a turno aberto, ajuste de estoque e exclusão da venda estornada dos indicadores e caixa. Migração 005 e testes SQL. Build e E2E desta versão pendentes.
 - Pendentes: equipe/RBAC operacional, estorno em turno fechado/parcial, integração real de reembolso, step-up recente, LGPD (exportação/eliminação), paginação, fornecedores/compras completos, QR, loja, WhatsApp, hospedagem. Não comercializar.
+
+## v0.0.8 — Equipe e permissões
+- CI v0.0.7 aprovado (46428916628 e 46428915712).
+- Adicionados vendedor com credenciais individuais e TOTP via CLI, gerenciamento de permissões no painel, acesso a PDV sanitizado e histórico próprio, verificação de permissão e versão de sessão na transação, bloqueio e invalidação de sessão ao alterar permissões. Migração 006, testes de política e SQL. CI da versão nova e E2E pendentes.
+- Pendente: provisionamento por convite web, cargos adicionais, recuperação, step-up recente, relatórios por vendedor, QR, notificações, loja, WhatsApp, entregas, configuração de produção e backup/restore verificado. Não comercializar.

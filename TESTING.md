@@ -15,3 +15,6 @@ CI aplica 004 e valida isolamento, caixa único, saldo, integridade referencial 
 
 ## Clientes, fornecedores e estorno
 CI aplica 005 e testa isolamento de contatos, FK, unicidade de estorno, imutabilidade e reconciliação de exemplo; não substitui E2E. Teste manual: cadastrar fornecedor e vincular produto, cadastrar cliente e selecioná-lo no PDV, vender 1 unidade por dinheiro, estornar no caixa aberto após devolver pagamento e produto, confirmar reposição de uma unidade e redução de receita/caixa, repetir solicitação e verificar que estoque não aumenta novamente. Arquivar contato e conferir que permanece no histórico; tentar estornar após fechar caixa (deve rejeitar).
+
+## Equipe
+CI aplica 006 e testa grants, RLS de associação, impossibilidade de promoção pelo papel runtime, versão de sessão e matriz pura. Teste manual: proprietário abre caixa; cria vendedor com CLI; vendedor entra e registra venda, confere somente histórico próprio; tenta acessar /financeiro, /produtos, /equipe e /vendas (nega); proprietário remove permissão ou bloqueia; vendedor deve perder sessão e não conseguir vender. Reativar não restaura sessão anterior. Conferir custo ausente dos dados enviados ao PDV. E2E ainda não executado.

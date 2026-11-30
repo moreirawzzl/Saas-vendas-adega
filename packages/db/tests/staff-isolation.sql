@@ -1,0 +1,24 @@
+BEGIN;
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000001',true);
+INSERT INTO app.tenant(id,slug,name) VALUES('00000000-0000-7000-8000-000000000001','staff-a','Synthetic A');
+INSERT INTO app.membership(tenant_id,id,user_id,role,display_name,can_sell,can_view_own_sales) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000011','00000000-0000-7000-8000-000000000012','seller','Synthetic seller',true,true);
+INSERT INTO identity.account(id,tenant_id,tenant_slug,email,password_hash,totp_encrypted) VALUES('00000000-0000-7000-8000-000000000012','00000000-0000-7000-8000-000000000001','staff-a','seller@example.invalid','synthetic','synthetic');
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000002',true);
+INSERT INTO app.tenant(id,slug,name) VALUES('00000000-0000-7000-8000-000000000002','staff-b','Synthetic B');
+INSERT INTO app.membership(tenant_id,id,user_id,role,display_name,can_sell) VALUES('00000000-0000-7000-8000-000000000002','00000000-0000-7000-8000-000000000021','00000000-0000-7000-8000-000000000022','seller','Other seller',true);
+SET LOCAL ROLE adega_auth;
+INSERT INTO identity.session(token_hash,account_id,expires_at,membership_version) VALUES(repeat('e',64),'00000000-0000-7000-8000-000000000012',now()+interval '8 hours',0);
+RESET ROLE;
+SET LOCAL ROLE adega_app;
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000001',true);
+DO $$ DECLARE n int; BEGIN
+ IF (SELECT count(*) FROM app.membership)<>1 THEN RAISE EXCEPTION 'Cross tenant membership'; END IF;
+ UPDATE app.membership SET can_sell=false,session_version=session_version+1 WHERE user_id='00000000-0000-7000-8000-000000000012';
+ IF (SELECT session_version FROM app.membership)<>1 THEN RAISE EXCEPTION 'Version not changed'; END IF;
+ UPDATE app.membership SET active=false WHERE user_id='00000000-0000-7000-8000-000000000022'; GET DIAGNOSTICS n=ROW_COUNT; IF n<>0 THEN RAISE EXCEPTION 'Cross tenant update'; END IF;
+ BEGIN UPDATE app.membership SET role='owner'; RAISE EXCEPTION 'Runtime can elevate role'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN INSERT INTO app.membership(tenant_id,id,user_id,role) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000013','00000000-0000-7000-8000-000000000014','owner'); RAISE EXCEPTION 'Runtime can create owner'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
+DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM identity.session s JOIN app.membership m ON m.user_id=s.account_id WHERE s.membership_version<>m.session_version) THEN RAISE EXCEPTION 'Old session still current'; END IF; END $$;
+ROLLBACK;
