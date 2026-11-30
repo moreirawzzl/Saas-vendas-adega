@@ -1,0 +1,11 @@
+export function hashPassword(password:string):Promise<string>;
+export function verifyPassword(encoded:string,password:string):Promise<boolean>;
+export function newSecret():Buffer;
+export function base32(bytes:Uint8Array):string;
+export function totp(secret:Buffer,step:number):string;
+export function matchTotp(secret:Buffer,code:string,now?:number):number|null;
+export function encryptTotp(secret:Buffer,rawKey:string,accountId:string):string;
+export function decryptTotp(value:string,rawKey:string,accountId:string):Buffer;
+export function newSessionToken():string;
+export function digest(value:string):string;
+export function normalizeLogin(slug:unknown,email:unknown):{tenant:string;email:string}|null;
