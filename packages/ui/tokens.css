@@ -1,0 +1,6 @@
+/* Initial design tokens; accessibility of complete components remains untested. */
+:root { --brand-50:#fef9c3; --brand-400:#facc15; --brand-500:#eab308; --brand-fg:#18181b; --bg:#fff; --bg-subtle:#f8fafc; --surface:#fff; --surface-raised:#fff; --fg:#18181b; --fg-muted:#52525b; --border:#d4d4d8; --ring:#854d0e; --radius:8px; --success:#166534; --danger:#991b1b; --warning:#92400e; --info:#1e40af; }
+[data-theme=dark] { --brand-500:#e3b733; --bg:#0b0b0d; --bg-subtle:#111113; --surface:#18181b; --surface-raised:#27272a; --fg:#fafafa; --fg-muted:#a1a1aa; --border:#52525b; --ring:#fde047; --success:#86efac; --danger:#fca5a5; --warning:#fcd34d; --info:#93c5fd; }
+.money { font-variant-numeric:tabular-nums; }
+:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }

@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {authorize,permissions} from '../packages/auth/src/authorize.ts';
+import {reserve,release,fulfill,units} from '../packages/core/src/stock.ts';
+import {discount,roundRatio,splitCents} from '../packages/core/src/money.ts';
+const owner = {id:'a',tenantId:'A',role:'owner',active:true,permissions,strongAuth:true};
+const seller = {...owner,role:'seller'};
+test('deny by default, unauthenticated and unknown action',()=>{ assert.equal(authorize(null,'product:read',{tenantId:'A'}),false); assert.equal(authorize(owner,'unknown',{tenantId:'A'}),false); });
+test('all permissions denied across tenants',()=>{for(const p of permissions) assert.equal(authorize(owner,p,{tenantId:'B'}),false);});
+test('inactive account and missing grant denied',()=>{assert.equal(authorize({...owner,active:false},'product:read',{tenantId:'A'}),false);assert.equal(authorize({...owner,permissions:[]},'product:read',{tenantId:'A'}),false);});
+test('seller cannot access finance or someone else’s orders',()=>{assert.equal(authorize(seller,'finance:read',{tenantId:'A'}),false);assert.equal(authorize(seller,'order:read',{tenantId:'A',ownerId:'b'}),false);assert.equal(authorize(seller,'order:read',{tenantId:'A',ownerId:'a'}),true);});
+test('step up is necessary for sensitive action',()=>{assert.equal(authorize({...owner,strongAuth:false},'order:refund',{tenantId:'A'}),false);assert.equal(authorize(owner,'order:refund',{tenantId:'A'}),true);});
+test('superadmin has no direct access to tenant',()=>{for(const p of permissions) assert.equal(authorize({...owner,role:'superadmin'},p,{tenantId:'A'}),false);});
+test('reservation, sale and release preserve stock',()=>{let s={onHand:30n,reserved:0n};for(const q of [5n,3n,2n])s=fulfill(reserve(s,q),q);assert.deepEqual(s,{onHand:20n,reserved:0n});assert.deepEqual(release(reserve(s,2n),2n),s);});
+test('reject overselling and invalid quantities',()=>{assert.throws(()=>reserve({onHand:1n,reserved:1n},1n));assert.throws(()=>fulfill({onHand:10n,reserved:0n},1n));assert.throws(()=>reserve({onHand:10n,reserved:0n},0n));assert.throws(()=>units(1n,-1n));assert.equal(units(2n,12n),24n);});
+test('discounts round in integer cents',()=>{assert.equal(discount(105n,1000n),11n);assert.equal(roundRatio(-15n,10n),-2n);assert.throws(()=>discount(100n,10001n));});
+test('allocation preserves cents for 1000 totals',()=>{for(let i=0n;i<1000n;i++){const parts=splitCents(i,[1n,2n,3n]);assert.equal(parts.reduce((a,b)=>a+b,0n),i);assert.ok(parts.every(x=>x>=0n));}assert.deepEqual(splitCents(1n,[1n,1n]),[1n,0n]);});
