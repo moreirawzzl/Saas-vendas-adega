@@ -8,3 +8,5 @@ coverage/
 !.env.example
 *.pem
 *.key
+
+.env.windows-*.tmp

@@ -20,7 +20,9 @@
     "test:auth": "node --test tests/auth/*.test.mjs",
     "db:local:init": "node scripts/init-local.mjs",
     "db:local:setup": "node --env-file=.env scripts/setup-local.mjs",
-    "db:operations:migrate": "node --env-file=.env scripts/migrate-operations.mjs"
+    "db:operations:migrate": "node --env-file=.env scripts/migrate-operations.mjs",
+    "db:windows:setup": "node scripts/setup-windows.mjs",
+    "db:windows:owner": "node scripts/setup-windows.mjs owner"
   },
   "dependencies": {
     "next": "16.4.6",

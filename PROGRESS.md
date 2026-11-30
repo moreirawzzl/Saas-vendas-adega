@@ -38,3 +38,5 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Alterado launcher dev para process.loadEnvFile + spawn sem flags; corrigida causa do erro Windows. Verificação no Windows do usuário ainda pendente. Auth.js atualizado; novo CI pendente.
 
 - Redesign da área de trabalho: chrome, navegação recolhível, menu responsivo, login independente, ícones Lucide, animações CSS respeitando reduced-motion, carrinho sticky e gráfico de receita real de sete dias. Inspeção visual e E2E pendentes.
+
+- Adicionado provisionamento PostgreSQL nativo 16 em Windows sem Docker. Reutiliza credenciais locais reconhecidas, recusa banco/papéis existentes, separa runtime, não persiste senha administrativa. Teste interativo Windows pendente.

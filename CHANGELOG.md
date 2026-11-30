@@ -20,3 +20,5 @@
 - Auth.js atualizado para 5.0.0-beta.32, correção indicada pelo audit. Nova auditoria obrigatória.
 
 - Redesign das telas operacionais, navegação responsiva, gráfico de faturamento real e melhoria do PDV.
+
+- Configuração opcional do PostgreSQL nativo no Windows, sem Docker.
