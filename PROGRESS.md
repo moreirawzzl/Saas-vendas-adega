@@ -40,3 +40,8 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Redesign da área de trabalho: chrome, navegação recolhível, menu responsivo, login independente, ícones Lucide, animações CSS respeitando reduced-motion, carrinho sticky e gráfico de receita real de sete dias. Inspeção visual e E2E pendentes.
 
 - Adicionado provisionamento PostgreSQL nativo 16 em Windows sem Docker. Reutiliza credenciais locais reconhecidas, recusa banco/papéis existentes, separa runtime, não persiste senha administrativa. Teste interativo Windows pendente.
+
+## v0.0.6 — Financeiro e caixa
+- CI v0.0.5: build, tipos, testes, SQL e audit aprovados (46413817120, 46413816974). Usuário confirmou PostgreSQL nativo e criação de proprietário; login e fluxo operacional ainda não confirmados.
+- Implementado: abertura/fechamento de caixa, venda vinculada ao turno, resumo por pagamento, saldo físico, diferenças, despesas operacionais pagas por categoria, anulação auditada sem apagar histórico, balanço mensal de receita/custo/despesas, migração 004 incremental e novos testes. CI e E2E desta versão pendentes.
+- Pendentes: estornos de venda, sangria/suprimento, contabilidade de partidas dobradas, custo médio/lotes, conciliação, equipe e clientes, onboarding e hospedagem, integrações e demais requisitos. Não é pronto para comercialização.

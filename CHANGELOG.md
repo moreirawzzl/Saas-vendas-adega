@@ -22,3 +22,8 @@
 - Redesign das telas operacionais, navegação responsiva, gráfico de faturamento real e melhoria do PDV.
 
 - Configuração opcional do PostgreSQL nativo no Windows, sem Docker.
+
+## 0.0.6
+- Controle de caixa com abertura, fechamento, conferência por meio de pagamento e divergências.
+- Despesas pagas, correção auditada e balanço operacional mensal.
+- Migração incremental 004 sem reset de banco e testes financeiros.

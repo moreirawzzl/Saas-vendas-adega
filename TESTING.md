@@ -9,3 +9,6 @@ Após npm install, `npm run test:auth`. CI executa provision-auth, migration 002
 
 ## Operação v0.0.4
 CI executa migration 003 e operations-isolation.sql; valida RLS, privilégios, reconciliação de estoque e snapshots, não o fluxo HTTP. Teste manual com duas adegas: cadastrar item custo R$ 6,00 preço R$ 10,00, entrada 30, vender 5, saldo 25 e lucro bruto R$ 20,00. Tentar 26 unidades (rejeitar); alterar preço durante carrinho (rejeitar); confirmar que histórico não muda. Testar logout e acesso direto às rotas. Teste de concorrência e E2E ainda pendentes.
+
+## Caixa e financeiro
+CI aplica 004 e valida isolamento, caixa único, saldo, integridade referencial e privilégios. Teste manual: abrir com R$50, vender R$20 em dinheiro, lançar despesa R$10 em dinheiro, conferir saldo R$60, fechar com R$59 e justificativa. Confirmar que Pix/cartão não aumentam saldo físico e que PDV exige novo caixa. Conferir balanço mensal e histórico legado. E2E ainda pendente.

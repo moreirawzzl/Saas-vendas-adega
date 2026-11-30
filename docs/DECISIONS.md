@@ -21,3 +21,6 @@ A raiz deve encaminhar ao painel ou login. Operação inicial exclusiva de propr
 
 # ADR-007 — Redesign de aplicação operacional
 Referências consultadas: https://linear.app/now/behind-the-latest-design-refresh (hierarquia e alinhamento), https://help.shopify.com/en/manual/sell-in-person/getting-started/smart-grid (PDV e acesso a itens), https://motion.dev/docs/react-use-reduced-motion (acessibilidade). Identidade própria, amarelo como acento, navegação compacta, superfícies neutras e transições CSS leves sem nova dependência de animação. Lucide para ícones. Gráfico apenas de vendas reais; estados vazios não simulam receita. Não copiar telas, imagens ou marcas. Testes visuais pendentes.
+
+# ADR-008 — Caixa e resumo financeiro inicial
+Um turno aberto por adega, serializado por advisory lock também utilizado na venda e despesa. Vendas legadas permanecem sem turno. Despesas pagas em dinheiro exigem turno aberto e data corrente; anulações preservam histórico e não modificam turno fechado. Balanço usa custo histórico de vendas, exclui despesas anuladas e não duplica compra de mercadoria. Não é contabilidade de partidas dobradas. Sem estorno de vendas ou conciliação nesta etapa. Migração incremental preserva dados existentes.

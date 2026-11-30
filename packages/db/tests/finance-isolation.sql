@@ -1,0 +1,25 @@
+BEGIN;
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000001',true);
+INSERT INTO app.tenant(id,slug,name) VALUES('00000000-0000-7000-8000-000000000001','finance-a','Synthetic A');
+INSERT INTO app.membership(tenant_id,id,user_id,role) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000011','00000000-0000-7000-8000-000000000012','owner');
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000002',true);
+INSERT INTO app.tenant(id,slug,name) VALUES('00000000-0000-7000-8000-000000000002','finance-b','Synthetic B');
+INSERT INTO app.membership(tenant_id,id,user_id,role) VALUES('00000000-0000-7000-8000-000000000002','00000000-0000-7000-8000-000000000021','00000000-0000-7000-8000-000000000022','owner');
+INSERT INTO app.cash_shift(tenant_id,id,opened_by,opening_cents) VALUES('00000000-0000-7000-8000-000000000002','00000000-0000-7000-8000-000000000023','00000000-0000-7000-8000-000000000022',5000);
+SET LOCAL ROLE adega_app;
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000001',true);
+INSERT INTO app.cash_shift(tenant_id,id,opened_by,opening_cents) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000013','00000000-0000-7000-8000-000000000012',5000);
+INSERT INTO app.expense(tenant_id,id,actor_id,category,description,amount_cents,payment_method,occurred_on,cash_shift_id) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000014','00000000-0000-7000-8000-000000000012','utilities','Synthetic bill',1000,'cash',current_date,'00000000-0000-7000-8000-000000000013');
+INSERT INTO app.sale(tenant_id,id,actor_id,request_hash,payment_method,total_cents,cost_cents,cash_shift_id) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000015','00000000-0000-7000-8000-000000000012',repeat('c',64),'cash',2000,1000,'00000000-0000-7000-8000-000000000013');
+DO $$ DECLARE n int; BEGIN
+ IF (SELECT count(*) FROM app.cash_shift)<>1 THEN RAISE EXCEPTION 'Cross tenant data'; END IF;
+ IF (SELECT opening_cents FROM app.cash_shift)+(SELECT sum(total_cents) FROM app.sale)-(SELECT sum(amount_cents) FROM app.expense)<>6000 THEN RAISE EXCEPTION 'Incorrect cash'; END IF;
+ BEGIN INSERT INTO app.cash_shift(tenant_id,id,opened_by,opening_cents) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000016','00000000-0000-7000-8000-000000000012',0); RAISE EXCEPTION 'Two open shifts'; EXCEPTION WHEN unique_violation THEN NULL; END;
+ BEGIN INSERT INTO app.expense(tenant_id,id,actor_id,category,description,amount_cents,payment_method,occurred_on,cash_shift_id) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000017','00000000-0000-7000-8000-000000000012','other','Forbidden',100,'cash',current_date,'00000000-0000-7000-8000-000000000023'); RAISE EXCEPTION 'Cross tenant shift'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+ BEGIN DELETE FROM app.expense; RAISE EXCEPTION 'Expense deletion'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN UPDATE app.expense SET amount_cents=0; RAISE EXCEPTION 'Expense mutation'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ UPDATE app.cash_shift SET closed_at=now(),closed_by='00000000-0000-7000-8000-000000000012',expected_cents=6000,counted_cents=5900,closing_note='Synthetic difference' WHERE id='00000000-0000-7000-8000-000000000013';
+ GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Close failed'; END IF;
+END $$;
+RESET ROLE;
+ROLLBACK;
