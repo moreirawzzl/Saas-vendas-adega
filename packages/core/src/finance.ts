@@ -1,0 +1,4 @@
+export function operatingResult(revenue:bigint,cost:bigint,expenses:bigint){if(revenue<0n||cost<0n||expenses<0n)throw new RangeError('Invalid financial amounts');return {gross:revenue-cost,net:revenue-cost-expenses}}
+export function cashExpected(opening:bigint,cashSales:bigint,cashExpenses:bigint){if([opening,cashSales,cashExpenses].some(n=>n<0n))throw new RangeError('Invalid cash amounts');return opening+cashSales-cashExpenses}
+export function cashDifference(expected:bigint,counted:bigint){if(counted<0n)throw new RangeError('Invalid cash count');return counted-expected}
+export function monthRange(value:string){if(!/^20\d{2}-(0[1-9]|1[0-2])$/.test(value))throw new RangeError('Invalid month');const [y,m]=value.split('-').map(Number);return {start:value+'-01',end:m===12?String(y!+1)+'-01-01':String(y)+'-'+String(m!+1).padStart(2,'0')+'-01'}}

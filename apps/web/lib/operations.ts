@@ -12,8 +12,8 @@ export async function requireOwner(){
  if(s.user.role!=='owner')redirect('/painel?erro=permissao');
  return s.user;
 }
-type Owner=Awaited<ReturnType<typeof requireOwner>>;
-async function tx<T>(actor:Owner,fn:(c:PoolClient)=>Promise<T>){
+export type Owner=Awaited<ReturnType<typeof requireOwner>>;
+export async function tx<T>(actor:Owner,fn:(c:PoolClient)=>Promise<T>){
  return withDb('business',async c=>{await c.query('BEGIN');try{
  await c.query("SELECT set_config('app.tenant_id',$1,true)",[actor.tenantId]);
  const m=await c.query("SELECT 1 FROM app.membership WHERE tenant_id=$1 AND user_id=$2 AND role='owner' AND active",[actor.tenantId,actor.id]);
@@ -22,11 +22,11 @@ async function tx<T>(actor:Owner,fn:(c:PoolClient)=>Promise<T>){
  }catch(e){await c.query('ROLLBACK');throw e}});
 }
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const field=(f:FormData,k:string)=>{const v=f.get(k);if(typeof v!=='string')throw new OperationError('Preencha os campos corretamente.');return v.trim()};
-function id(v:string){if(!uuid.test(v))throw new OperationError('Identificador inválido.');return v}
+export const field=(f:FormData,k:string)=>{const v=f.get(k);if(typeof v!=='string')throw new OperationError('Preencha os campos corretamente.');return v.trim()};
+export function id(v:string){if(!uuid.test(v))throw new OperationError('Identificador inválido.');return v}
 function int(v:string,min:bigint,max:bigint){if(!/^-?\d{1,8}$/.test(v))throw new OperationError('Quantidade inválida.');const n=BigInt(v);if(n<min||n>max)throw new OperationError('Quantidade fora dos limites.');return n}
-function cents(v:string){try{const n=parseHundredths(v);if(n>1000000000n)throw Error();return n.toString()}catch{throw new OperationError('Informe um valor monetário válido.');}}
-async function audit(c:PoolClient,a:Owner,action:string,entity:string){await c.query('INSERT INTO app.audit_log(tenant_id,id,actor_id,action,entity_id,correlation_id) VALUES($1,$2,$3,$4,$5,$6)',[a.tenantId,randomUUID(),a.id,action,entity,randomUUID()])}
+export function cents(v:string){try{const n=parseHundredths(v);if(n>1000000000n)throw Error();return n.toString()}catch{throw new OperationError('Informe um valor monetário válido.');}}
+export async function audit(c:PoolClient,a:Owner,action:string,entity:string){await c.query('INSERT INTO app.audit_log(tenant_id,id,actor_id,action,entity_id,correlation_id) VALUES($1,$2,$3,$4,$5,$6)',[a.tenantId,randomUUID(),a.id,action,entity,randomUUID()])}
 export type Product={id:string;sku:string;name:string;price_cents:string;cost_cents:string;on_hand:string;reserved:string;min_stock:string};
 export async function products(a:Owner){return tx(a,async c=>(await c.query('SELECT id,sku,name,price_cents,cost_cents,on_hand,reserved,min_stock FROM app.product WHERE tenant_id=$1 ORDER BY name,id LIMIT 500',[a.tenantId])).rows as Product[])}
 export async function saveProduct(a:Owner,f:FormData){
@@ -63,12 +63,16 @@ export async function registerSale(a:Owner,f:FormData){
  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[a.tenantId+':'+saleId]);
  const duplicate=await c.query('SELECT request_hash,actor_id FROM app.sale WHERE tenant_id=$1 AND id=$2',[a.tenantId,saleId]);
  if(duplicate.rowCount){if(duplicate.rows[0].request_hash!==hash||duplicate.rows[0].actor_id!==a.id)throw new OperationError('Identificador de venda já utilizado.');return saleId;}
+ await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[a.tenantId+':cash-shift']);
+ const shift=await c.query('SELECT id FROM app.cash_shift WHERE tenant_id=$1 AND closed_at IS NULL',[a.tenantId]);
+ if(!shift.rowCount)throw new OperationError('Abra o caixa antes de registrar vendas.');
+ const shiftId=shift.rows[0].id;
  const r=await c.query('SELECT id,name,price_cents,cost_cents,on_hand,reserved FROM app.product WHERE tenant_id=$1 AND id=ANY($2::uuid[]) ORDER BY id FOR UPDATE',[a.tenantId,lines.map(x=>x.id)]);
  if(r.rows.length!==lines.length)throw new OperationError('Produto inexistente.');
  const byId=new Map(r.rows.map(p=>[p.id,p]));let total=0n,cost=0n;
  for(const line of lines){const p=byId.get(line.id),q=BigInt(line.quantity);if(BigInt(p.on_hand)-BigInt(p.reserved)<q)throw new OperationError('Estoque insuficiente: '+p.name);total+=BigInt(p.price_cents)*q;cost+=BigInt(p.cost_cents)*q;}
  if(total!==BigInt(expectedTotal))throw new OperationError('O preço mudou. Atualize a página e confira o total antes de registrar.');
- await c.query('INSERT INTO app.sale(tenant_id,id,actor_id,request_hash,payment_method,total_cents,cost_cents) VALUES($1,$2,$3,$4,$5,$6,$7)',[a.tenantId,saleId,a.id,hash,payment,total.toString(),cost.toString()]);
+ await c.query('INSERT INTO app.sale(tenant_id,id,actor_id,request_hash,payment_method,total_cents,cost_cents,cash_shift_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[a.tenantId,saleId,a.id,hash,payment,total.toString(),cost.toString(),shiftId]);
  for(const line of lines){const p=byId.get(line.id);await c.query('INSERT INTO app.sale_item(tenant_id,sale_id,product_id,name_snapshot,quantity,unit_price_cents,unit_cost_cents) VALUES($1,$2,$3,$4,$5,$6,$7)',[a.tenantId,saleId,line.id,p.name,line.quantity,p.price_cents,p.cost_cents]);const changed=await c.query('UPDATE app.product SET on_hand=on_hand-$1 WHERE tenant_id=$2 AND id=$3 AND on_hand-reserved >= $1',[line.quantity,a.tenantId,line.id]);if(changed.rowCount!==1)throw new OperationError('Estoque insuficiente.');await c.query("INSERT INTO app.stock_ledger(tenant_id,id,product_id,delta,reason,actor_id,sale_id) VALUES($1,$2,$3,$4,'Venda presencial',$5,$6)",[a.tenantId,randomUUID(),line.id,-line.quantity,a.id,saleId]);}
  await audit(c,a,'sale.record',saleId);
  await c.query("INSERT INTO app.outbox_event(tenant_id,id,event_type,payload) VALUES($1,$2,'sale.recorded',$3::jsonb)",[a.tenantId,randomUUID(),JSON.stringify({saleId})]);
