@@ -9,7 +9,7 @@ export const dynamic='force-dynamic';
 export default async function Panel(){
  if(!authEnabled())redirect('/login');
  const session=await auth();if(!session?.user?.id)redirect('/login');const u=session.user;
- if(u.role!=='owner')return <section className="panel"><h1>Acesso restrito</h1><p>Este módulo está disponível para proprietários.</p><form action={async()=>{'use server';await signOut({redirectTo:'/login'})}}><button className="secondary">Sair</button></form></section>;
+ if(u.role!=='owner')return <section className="panel"><h1>{u.role==='seller'?'Olá, '+(u.displayName||'vendedor'):'Acesso restrito'}</h1><p>{u.tenantName} · área de trabalho</p><div className="quick-links">{u.role==='seller'&&u.canSell&&<Link className="primary" href="/pdv">Abrir PDV</Link>}{u.role==='seller'&&u.canViewOwnSales&&<Link className="secondary" href="/minhas-vendas">Minhas vendas</Link>}</div><p className="muted">Os módulos administrativos são exclusivos do proprietário.</p><form action={async()=>{'use server';await signOut({redirectTo:'/login'})}}><button className="secondary">Sair</button></form></section>;
  const [d,sales,stock,week]=await Promise.all([dashboard(u),history(u),products(u),revenueWeek(u)]);
  const max=week.reduce((m,w)=>BigInt(w.cents)>m?BigInt(w.cents):m,0n);
  const kpis=[{name:'Faturamento hoje',value:money(d.total),Icon:Wallet},{name:'Vendas realizadas',value:String(d.sales),Icon:ReceiptText},{name:'Lucro bruto hoje',value:money(d.gross),Icon:TrendingUp},{name:'Estoque abaixo do mínimo',value:String(d.low),Icon:PackageMinus}];
