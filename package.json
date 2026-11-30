@@ -1,7 +1,7 @@
 {
   "name": "adega-saas",
   "private": true,
-  "version": "0.0.5",
+  "version": "0.0.6",
   "type": "module",
   "packageManager": "pnpm@10.11.0",
   "engines": {
@@ -22,7 +22,8 @@
     "db:local:setup": "node --env-file=.env scripts/setup-local.mjs",
     "db:operations:migrate": "node --env-file=.env scripts/migrate-operations.mjs",
     "db:windows:setup": "node scripts/setup-windows.mjs",
-    "db:windows:owner": "node scripts/setup-windows.mjs owner"
+    "db:windows:owner": "node scripts/setup-windows.mjs owner",
+    "db:windows:update": "node scripts/update-windows.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
