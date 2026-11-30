@@ -1,0 +1,32 @@
+name: Foundation checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  domain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm test
+      - run: npx --yes --package typescript@5.8.3 tsc --noEmit
+  isolation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: adega_test
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      MIGRATION_DATABASE_URL: postgresql://postgres:ephemeral-ci-only@localhost:5432/adega_test
+      TEST_DATABASE_URL: postgresql://postgres:ephemeral-ci-only@localhost:5432/adega_test
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/provision.sql
+      - run: bash packages/db/migrate.sh
+      - run: bash packages/db/tests/run.sh
