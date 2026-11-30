@@ -56,7 +56,8 @@ function parseCart(raw:string):CartLine[]{
 export async function registerSale(a:Owner,f:FormData){
  const lines=parseCart(field(f,'cart')),saleId=id(field(f,'requestId')),payment=field(f,'payment');
  if(!['cash','pix','debit','credit'].includes(payment)||field(f,'confirmed')!=='yes')throw new OperationError('Confirme o recebimento presencial antes de lançar a venda.');
- const hash=createHash('sha256').update(JSON.stringify({lines,payment})).digest('hex');
+ const expectedTotal=field(f,'expectedTotal');if(!/^\d{1,19}$/.test(expectedTotal))throw new OperationError('Total inválido.');
+ const hash=createHash('sha256').update(JSON.stringify({lines,payment,expectedTotal})).digest('hex');
  return tx(a,async c=>{
  // Serialize identical requests; row locks below serialize competing stock updates.
  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[a.tenantId+':'+saleId]);
@@ -66,6 +67,7 @@ export async function registerSale(a:Owner,f:FormData){
  if(r.rows.length!==lines.length)throw new OperationError('Produto inexistente.');
  const byId=new Map(r.rows.map(p=>[p.id,p]));let total=0n,cost=0n;
  for(const line of lines){const p=byId.get(line.id),q=BigInt(line.quantity);if(BigInt(p.on_hand)-BigInt(p.reserved)<q)throw new OperationError('Estoque insuficiente: '+p.name);total+=BigInt(p.price_cents)*q;cost+=BigInt(p.cost_cents)*q;}
+ if(total!==BigInt(expectedTotal))throw new OperationError('O preço mudou. Atualize a página e confira o total antes de registrar.');
  await c.query('INSERT INTO app.sale(tenant_id,id,actor_id,request_hash,payment_method,total_cents,cost_cents) VALUES($1,$2,$3,$4,$5,$6,$7)',[a.tenantId,saleId,a.id,hash,payment,total.toString(),cost.toString()]);
  for(const line of lines){const p=byId.get(line.id);await c.query('INSERT INTO app.sale_item(tenant_id,sale_id,product_id,name_snapshot,quantity,unit_price_cents,unit_cost_cents) VALUES($1,$2,$3,$4,$5,$6,$7)',[a.tenantId,saleId,line.id,p.name,line.quantity,p.price_cents,p.cost_cents]);const changed=await c.query('UPDATE app.product SET on_hand=on_hand-$1 WHERE tenant_id=$2 AND id=$3 AND on_hand-reserved >= $1',[line.quantity,a.tenantId,line.id]);if(changed.rowCount!==1)throw new OperationError('Estoque insuficiente.');await c.query("INSERT INTO app.stock_ledger(tenant_id,id,product_id,delta,reason,actor_id,sale_id) VALUES($1,$2,$3,$4,'Venda presencial',$5,$6)",[a.tenantId,randomUUID(),line.id,-line.quantity,a.id,saleId]);}
  await audit(c,a,'sale.record',saleId);

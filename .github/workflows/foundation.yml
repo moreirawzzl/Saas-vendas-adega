@@ -34,3 +34,6 @@ jobs:
       - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/provision-auth.sql
       - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/migrations/002_auth.sql
       - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/tests/auth-isolation.sql
+
+      - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/migrations/003_operations.sql
+      - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/tests/operations-isolation.sql

@@ -1,0 +1,34 @@
+-- Test database constraints and grants; not an end-to-end HTTP sale test.
+BEGIN;
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000001',true);
+INSERT INTO app.tenant(id,slug,name) VALUES('00000000-0000-7000-8000-000000000001','ops-a','Synthetic A');
+INSERT INTO app.membership(tenant_id,id,user_id,role) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000011','00000000-0000-7000-8000-000000000012','owner');
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000002',true);
+INSERT INTO app.tenant(id,slug,name) VALUES('00000000-0000-7000-8000-000000000002','ops-b','Synthetic B');
+INSERT INTO app.membership(tenant_id,id,user_id,role) VALUES('00000000-0000-7000-8000-000000000002','00000000-0000-7000-8000-000000000021','00000000-0000-7000-8000-000000000022','owner');
+INSERT INTO app.product(tenant_id,id,sku,name,price_cents,on_hand) VALUES('00000000-0000-7000-8000-000000000002','00000000-0000-7000-8000-000000000023','X','Other tenant',100,10);
+INSERT INTO app.sale(tenant_id,id,actor_id,request_hash,payment_method,total_cents,cost_cents) VALUES('00000000-0000-7000-8000-000000000002','00000000-0000-7000-8000-000000000024','00000000-0000-7000-8000-000000000022',repeat('b',64),'cash',100,50);
+SET LOCAL ROLE adega_app;
+SELECT set_config('app.tenant_id','00000000-0000-7000-8000-000000000001',true);
+INSERT INTO app.product(tenant_id,id,sku,name,price_cents,cost_cents) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000013','X','Synthetic item',1000,600);
+UPDATE app.product SET on_hand=2 WHERE id='00000000-0000-7000-8000-000000000013';
+INSERT INTO app.stock_ledger(tenant_id,id,product_id,delta,reason,actor_id) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000014','00000000-0000-7000-8000-000000000013',2,'Synthetic receipt','00000000-0000-7000-8000-000000000012');
+INSERT INTO app.sale(tenant_id,id,actor_id,request_hash,payment_method,total_cents,cost_cents) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000015','00000000-0000-7000-8000-000000000012',repeat('a',64),'cash',1000,600);
+INSERT INTO app.sale_item(tenant_id,sale_id,product_id,name_snapshot,quantity,unit_price_cents,unit_cost_cents) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000015','00000000-0000-7000-8000-000000000013','Synthetic item',1,1000,600);
+UPDATE app.product SET on_hand=on_hand-1 WHERE id='00000000-0000-7000-8000-000000000013' AND on_hand-reserved>=1;
+INSERT INTO app.stock_ledger(tenant_id,id,product_id,delta,reason,actor_id,sale_id) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000016','00000000-0000-7000-8000-000000000013',-1,'Sale','00000000-0000-7000-8000-000000000012','00000000-0000-7000-8000-000000000015');
+DO $$ DECLARE n integer; BEGIN
+ IF (SELECT count(*) FROM app.sale)<>1 OR (SELECT count(*) FROM app.product)<>1 THEN RAISE EXCEPTION 'Cross tenant visibility'; END IF;
+ IF (SELECT sum(delta) FROM app.stock_ledger)<>(SELECT on_hand FROM app.product) THEN RAISE EXCEPTION 'Ledger mismatch'; END IF;
+ UPDATE app.product SET on_hand=on_hand-2 WHERE id='00000000-0000-7000-8000-000000000013' AND on_hand-reserved>=2; GET DIAGNOSTICS n=ROW_COUNT;
+ IF n<>0 THEN RAISE EXCEPTION 'Overselling'; END IF;
+ UPDATE app.product SET price_cents=1200 WHERE id='00000000-0000-7000-8000-000000000013';
+ IF (SELECT unit_price_cents FROM app.sale_item)<>1000 THEN RAISE EXCEPTION 'Snapshot changed'; END IF;
+ UPDATE app.product SET on_hand=0 WHERE id='00000000-0000-7000-8000-000000000023'; GET DIAGNOSTICS n=ROW_COUNT;
+ IF n<>0 THEN RAISE EXCEPTION 'Cross tenant update'; END IF;
+ BEGIN DELETE FROM app.sale; RAISE EXCEPTION 'Sale deletion permitted'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN UPDATE app.stock_ledger SET delta=0; RAISE EXCEPTION 'Ledger mutation permitted'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN INSERT INTO app.sale_item(tenant_id,sale_id,product_id,name_snapshot,quantity,unit_price_cents,unit_cost_cents) VALUES('00000000-0000-7000-8000-000000000001','00000000-0000-7000-8000-000000000015','00000000-0000-7000-8000-000000000023','Forbidden',1,100,50); RAISE EXCEPTION 'Cross tenant FK permitted'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+END $$;
+RESET ROLE;
+ROLLBACK;

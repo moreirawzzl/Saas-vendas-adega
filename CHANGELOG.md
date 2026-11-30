@@ -10,3 +10,7 @@
 ## 0.0.3
 - Login local Auth.js com senha Argon2id e TOTP, sessão persistente revogável, esquema de identidade e papel separado.
 - CLI para provisionar proprietário e PostgreSQL local opcional; testes de credenciais e isolamento.
+
+## 0.0.4
+- Página inicial operacional, produtos, estoque, PDV manual, histórico de vendas, indicadores reais e alertas de reposição.
+- Migração 003, transações de vendas, snapshots e testes SQL de isolamento.

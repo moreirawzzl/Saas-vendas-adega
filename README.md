@@ -1,5 +1,5 @@
-# Adega SaaS — fundação parcial 0.0.3
-Plataforma de gestão comercial multi-tenant. **Não é uma aplicação pronta para uso**. O repositório contém código de domínio executável, políticas de autorização isoladas e SQL inicial não validado em PostgreSQL. Possui interface inicial, calculadora independente e login local com segundo fator em validação. Não possui PDV, integrações ou deploy. RLS inicial aprovado em CI.
+# Adega SaaS — fundação parcial 0.0.4
+Plataforma de gestão comercial multi-tenant. **Não é uma aplicação pronta para uso**. O repositório contém código de domínio executável, políticas de autorização isoladas e SQL inicial não validado em PostgreSQL. Possui interface inicial, calculadora independente e login local com segundo fator em validação. Possui PDV presencial manual, produtos e estoque em validação; sem integrações ou deploy. RLS inicial aprovado em CI.
 
 ## Verificar código disponível
 Requer Node.js 22.16+ e TypeScript 5.8.3 instalado para a checagem de tipos.
@@ -35,3 +35,10 @@ O comando init cria .env com segredos aleatórios sem sobrescrever arquivo exist
 Sem Docker: PostgreSQL 16 local instalado e roles de runtime sem privilégios elevados; configure .env com URLs e chaves aleatórias, aplique provision.sql e 001 em banco novo, provision-auth.sql e `npm run db:auth:migrate`, então `npm run db:owner`. Não use a URL administrativa como URL de runtime. Para uma instalação anterior com 001 aplicada, aplique somente provision-auth.sql e 002. Nunca reaplique 001 sobre dados existentes.
 
 Autenticação ainda é uma etapa de desenvolvimento: login, painel protegido, expiração e revogação implementados; sem recuperação, Google, OTP WhatsApp, passkeys, cadastro público, administração de usuários, rate limit por IP, CSP completa, auditoria encadeada ou E2E. Não fazer deploy. Auth.js usa JWT criptografado somente como transporte do identificador aleatório da sessão; o banco revalida a sessão e associação a cada acesso.
+
+## Operação local v0.0.4
+A raiz abre o painel de gestão após login. Para banco novo, siga a configuração local anterior (setup aplica 001 a 003). Se já aplicou 001 e 002, rode `npm run db:operations:migrate` uma vez. Se houver banco existente, faça backup e valide a migração antes de aplicar. Não apague volumes.
+
+Fluxo: Produtos → cadastrar SKU, custo, preço, mínimo → Estoque → registrar entrada → PDV → selecionar produtos e confirmar pagamento presencial recebido → Vendas → conferir histórico e saldo. O registro não cobra cartão/Pix, não emite nota fiscal, não calcula tributos. Preço alterado durante o carrinho exige atualização e nova conferência. O painel mostra vendas do dia, lucro bruto e estoque baixo com dados do PostgreSQL. Histórico limitado a 100 registros e catálogo a 500 itens nesta versão.
+
+O comerciante não deve executar comandos: provisionamento, infraestrutura, migração, configuração e suporte serão responsabilidade de quem comercializa o SaaS. Esta versão ainda permite login exclusivamente em desenvolvimento local; não é entregável comercial. CI v0.0.3 passou build, testes de credenciais e typecheck, mas falhou no npm audit. Não publicar até resolver e verificar segurança, integração, E2E, permissões e operação completa. O audit não foi desabilitado.
