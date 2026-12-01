@@ -23,3 +23,6 @@ CI aplica 006 e testa grants, RLS de associação, impossibilidade de promoção
 Workflow Browser operations runs Chromium against a fresh dedicated PostgreSQL 16 database with synthetic accounts only. Tests owner product/stock/cash, seller authorization/own sale, session revocation, reversal and close. Fixtures intentionally refuse other databases. Do not run against personal or commercial data. Browser test outcome pending.
 
 Backup: em ambiente local descartável, executar db:windows:backup, verificar checksum e listar arquivo com pg_restore. Restaurar somente em banco descartável com papéis adequados e verificar contagens/dados e autenticação antes de declarar recuperação funcional. Rotação: criar conta sintética, entrar, executar db:windows:rotate-2fa e confirmar que sessão antiga e código antigo não autenticam. Não testar com dados comerciais.
+
+## Loja virtual piloto
+Migração 012 e teste SQL de isolamento na Foundation checks. Browser operations inclui ativar loja, visitante sem login, catálogo isolado, checkout, status privado, confirmação, PDV, saldo final e desativação. Verificar separadamente reenvio idempotente, concorrência com PDV, alteração de preço, tentativa de produto de outro tenant, expiração/suspensão, rate limit e LGPD. Resultado CI ainda não confirmado.

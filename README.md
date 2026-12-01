@@ -72,3 +72,6 @@ Migração 011. Operador autorizado usa npm run commercial:invite -- owner (nova
 
 ## v0.0.13 — Preparação de release
 Dockerfile, configuração estrita de staging/produção, TLS verificável, dois papéis PostgreSQL, segredo separado, cookies seguros, preflight e readiness. Leia docs/RELEASE.md. Produção requer configuração explícita e ADEGA_COMMERCIAL_APPROVED=1 após gates; não habilite antes. Nenhum deploy ou pagamento executado.
+
+## v0.0.14 — Loja virtual piloto
+Faça backup e aplique a migração incremental 012 (`npm run db:windows:update` no banco nativo local). Acesse como proprietário → Minha loja virtual → Loja aberta ao público → Salvar loja. O endereço `/loja/<identificador>` é acessível sem login; compartilhe somente no ambiente autorizado. O visitante pode selecionar itens disponíveis, enviar pedido, escolher retirada ou entrega a combinar e acompanhar por link privado. Não há cobrança online: a preferência de pagamento é informada à loja. Pedidos são pendentes, sem reserva, e somente a finalização no PDV após recebimento atualiza estoque e financeiro. Todos os produtos com saldo positivo ficam públicos quando ativados; loja fechada por padrão. Contas de consumidor, cálculo de frete, gateway, integração WhatsApp e verificação efetiva de idade na entrega ainda precisam de implementação operacional. Não publicar em produção antes dos gates.
