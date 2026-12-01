@@ -59,3 +59,8 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Adicionado workflow E2E Chromium com banco sintético isolado: login TOTP, cadastro, estoque, caixa, venda, negação financeira ao vendedor, bloqueio de sessão, estorno e fechamento. Primeira execução pendente. Gate não substitui demais testes de concorrência, segurança ou produção.
 
 - Backup local Windows implementado por pg_dump custom, verificação por pg_restore --list e checksum, fora do repo; rotação administrativa de TOTP com revogação das sessões adicionada. Testes no Windows pendentes; backup automático, criptografia/armazenamento externo e restauração ensaiada ainda pendentes. CI código e SQL de f369944 aprovado; gate browser da revisão seguinte ainda não concluído.
+
+## v0.0.9 — Pedidos e alertas
+- Corrigido ambiente do gate Chromium: Ubuntu 26.04 era incompatível com Playwright 1.58.2. Fixado Ubuntu 24.04; teste real ainda precisa passar.
+- Pedidos manuais, finalização por proprietário via PDV, central de alertas e lembretes internos de retorno. Sem reserva em pedido; preço conferido na venda. Migração 007 e testes. CI pendente.
+- Ainda pendentes: captura de recibo, loja pública, envio externo, bot/WhatsApp, onboarding, planos, pagamentos, produção, testes de restauração e segurança integral.

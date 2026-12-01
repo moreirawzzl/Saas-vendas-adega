@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {canTransition,orderCartMatches} from '../packages/core/src/orders.ts';
+test('orders cannot skip sale, reopen or cancel after completion',()=>{assert.equal(canTransition('pending','confirmed'),true);assert.equal(canTransition('confirmed','completed'),false);assert.equal(canTransition('confirmed','cancelled'),true);assert.equal(canTransition('completed','cancelled'),false);assert.equal(canTransition('cancelled','pending'),false);});
+test('order cart matches quantities regardless of sequence',()=>{const a=[{id:'a',quantity:1},{id:'b',quantity:2}];assert.equal(orderCartMatches(a,[...a].reverse()),true);assert.equal(orderCartMatches(a,[{id:'a',quantity:2},{id:'b',quantity:2}]),false);});

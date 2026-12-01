@@ -1,0 +1,14 @@
+BEGIN;
+INSERT INTO app.tenant(id,slug,name) VALUES ('99000000-0000-4000-8000-000000000001','orders-test-a','Orders A'),('99000000-0000-4000-8000-000000000002','orders-test-b','Orders B');
+INSERT INTO app.membership(tenant_id,id,user_id,role) VALUES ('99000000-0000-4000-8000-000000000001','99000000-0000-4000-8000-000000000003','99000000-0000-4000-8000-000000000004','owner');
+SET LOCAL ROLE adega_app;
+SELECT set_config('app.tenant_id','99000000-0000-4000-8000-000000000001',true);
+INSERT INTO app.customer_order(tenant_id,id,actor_id,channel) VALUES ('99000000-0000-4000-8000-000000000001','99000000-0000-4000-8000-000000000005','99000000-0000-4000-8000-000000000004','counter');
+DO $$ BEGIN IF (SELECT count(*) FROM app.customer_order)<>1 THEN RAISE EXCEPTION 'Order not visible';END IF;
+ BEGIN UPDATE app.customer_order SET status='completed';RAISE EXCEPTION 'Completion without sale allowed';EXCEPTION WHEN check_violation THEN NULL;END;
+END $$;
+SELECT set_config('app.tenant_id','99000000-0000-4000-8000-000000000002',true);
+DO $$ BEGIN IF EXISTS(SELECT 1 FROM app.customer_order) THEN RAISE EXCEPTION 'Order leaked';END IF;
+ IF EXISTS(SELECT 1 FROM app.customer_order_item) OR EXISTS(SELECT 1 FROM app.customer_followup) THEN RAISE EXCEPTION 'Related data leaked';END IF;
+END $$;
+ROLLBACK;

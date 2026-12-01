@@ -1,4 +1,5 @@
 import 'server-only';
+import {orderCartMatches} from '../../../packages/core/src/orders';
 import {randomUUID,createHash} from 'node:crypto';
 import type {PoolClient} from 'pg';
 import {redirect} from 'next/navigation';
@@ -48,7 +49,7 @@ export async function adjustStock(a:Owner,f:FormData){
  });
 }
 export type CartLine={id:string;quantity:number};
-function parseCart(raw:string):CartLine[]{
+export function parseCart(raw:string):CartLine[]{
  if(raw.length>20000)throw new OperationError('Carrinho muito grande.');let value:unknown;try{value=JSON.parse(raw)}catch{throw new OperationError('Carrinho inválido.')}
  if(!Array.isArray(value)||!value.length||value.length>50)throw new OperationError('Adicione de 1 a 50 produtos.');
  const seen=new Set<string>();const lines:CartLine[]=[];
@@ -60,12 +61,14 @@ export async function registerSale(a:Owner,f:FormData){
  if(!['cash','pix','debit','credit'].includes(payment)||field(f,'confirmed')!=='yes')throw new OperationError('Confirme o recebimento presencial antes de lançar a venda.');
  const expectedTotal=field(f,'expectedTotal');if(!/^\d{1,19}$/.test(expectedTotal))throw new OperationError('Total inválido.');
  const customer=field(f,'customer'),customerId=customer?id(customer):null;
- const hash=createHash('sha256').update(JSON.stringify({lines,payment,expectedTotal,customerId})).digest('hex');
+ const orderRaw=f.get('orderId'),orderId=typeof orderRaw==='string'&&orderRaw?id(orderRaw):null;
+ const hash=createHash('sha256').update(JSON.stringify({lines,payment,expectedTotal,customerId,...(orderId?{orderId}:{})})).digest('hex');
  return tx(a,async c=>{
  // Serialize identical requests; row locks below serialize competing stock updates.
  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[a.tenantId+':'+saleId]);
  const duplicate=await c.query('SELECT request_hash,actor_id FROM app.sale WHERE tenant_id=$1 AND id=$2',[a.tenantId,saleId]);
  if(duplicate.rowCount){if(duplicate.rows[0].request_hash!==hash||duplicate.rows[0].actor_id!==a.id)throw new OperationError('Identificador de venda já utilizado.');return saleId;}
+ if(orderId){if(a.role!=='owner')throw new OperationError('Somente o proprietário finaliza pedidos.');const o=await c.query('SELECT status,customer_id FROM app.customer_order WHERE tenant_id=$1 AND id=$2 FOR UPDATE',[a.tenantId,orderId]);const row=o.rows[0];if(!row||row.status!=='confirmed'||row.customer_id!==customerId)throw new OperationError('Pedido inválido ou já encerrado.');const original=(await c.query('SELECT product_id AS id,quantity::int FROM app.customer_order_item WHERE tenant_id=$1 AND order_id=$2',[a.tenantId,orderId])).rows;if(!orderCartMatches(original,lines))throw new OperationError('O carrinho deve corresponder ao pedido confirmado.');}
  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[a.tenantId+':cash-shift']);
  const shift=await c.query('SELECT id FROM app.cash_shift WHERE tenant_id=$1 AND closed_at IS NULL',[a.tenantId]);
  if(!shift.rowCount)throw new OperationError('Abra o caixa antes de registrar vendas.');
@@ -78,6 +81,7 @@ export async function registerSale(a:Owner,f:FormData){
  if(total!==BigInt(expectedTotal))throw new OperationError('O preço mudou. Atualize a página e confira o total antes de registrar.');
  await c.query('INSERT INTO app.sale(tenant_id,id,actor_id,request_hash,payment_method,total_cents,cost_cents,cash_shift_id,customer_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[a.tenantId,saleId,a.id,hash,payment,total.toString(),cost.toString(),shiftId,customerId]);
  for(const line of lines){const p=byId.get(line.id);await c.query('INSERT INTO app.sale_item(tenant_id,sale_id,product_id,name_snapshot,quantity,unit_price_cents,unit_cost_cents) VALUES($1,$2,$3,$4,$5,$6,$7)',[a.tenantId,saleId,line.id,p.name,line.quantity,p.price_cents,p.cost_cents]);const changed=await c.query('UPDATE app.product SET on_hand=on_hand-$1 WHERE tenant_id=$2 AND id=$3 AND on_hand-reserved >= $1',[line.quantity,a.tenantId,line.id]);if(changed.rowCount!==1)throw new OperationError('Estoque insuficiente.');await c.query("INSERT INTO app.stock_ledger(tenant_id,id,product_id,delta,reason,actor_id,sale_id) VALUES($1,$2,$3,$4,'Venda presencial',$5,$6)",[a.tenantId,randomUUID(),line.id,-line.quantity,a.id,saleId]);}
+ if(orderId){await c.query("UPDATE app.customer_order SET status='completed',sale_id=$3,updated_at=now() WHERE tenant_id=$1 AND id=$2",[a.tenantId,orderId,saleId]);await audit(c,a,'order.complete',orderId);}
  await audit(c,a,'sale.record',saleId);
  await c.query("INSERT INTO app.outbox_event(tenant_id,id,event_type,payload) VALUES($1,$2,'sale.recorded',$3::jsonb)",[a.tenantId,randomUUID(),JSON.stringify({saleId})]);
  return saleId;

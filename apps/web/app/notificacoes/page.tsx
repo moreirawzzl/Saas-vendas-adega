@@ -1,0 +1,8 @@
+import Link from 'next/link';
+import {requireOwner,products} from '../../lib/operations';
+import {contacts} from '../../lib/contacts';
+import {followups} from '../../lib/followups';
+import {date} from '../../lib/format';
+import {FollowupForm,ResolveFollowup} from '../order-forms';
+export const dynamic='force-dynamic';
+export default async function Page(){const a=await requireOwner();const [items,customers,pending]=await Promise.all([products(a),contacts(a,'customer',true),followups(a)]);const low=items.filter(p=>BigInt(p.on_hand)-BigInt(p.reserved)<=BigInt(p.min_stock));return <><div className="page-heading"><span className="eyebrow">CENTRAL DE ALERTAS</span><h1>Notificações</h1><p>Reposição e retorno aos clientes. Lembretes internos, sem disparos externos nesta versão.</p></div><div className="ops-columns"><section className="panel"><h2>Estoque baixo · {low.length}</h2>{low.map(p=><div className="stock-alert" key={p.id}><span>{p.name}</span><strong>{String(BigInt(p.on_hand)-BigInt(p.reserved))} un. disponíveis</strong></div>)}{!low.length&&<p className="empty">Sem alertas.</p>}<Link className="secondary" href="/estoque">Gerenciar estoque</Link></section><section className="panel"><h2>Novo retorno ao cliente</h2><FollowupForm customers={customers}/></section></div><section className="panel"><h2>Atendimentos pendentes e concluídos</h2>{pending.map(f=><div className="stock-alert" key={f.id} style={{display:'block'}}><strong>{f.customer_name} — {f.subject}</strong><p>{f.channel} · {date(f.due_at)} · {f.resolved_at?'Atendido':f.due_at.getTime()<=Date.now()?'Prazo vencido':'Agendado'}</p>{!f.resolved_at&&<ResolveFollowup id={f.id}/>}</div>)}{!pending.length&&<p className="empty">Nenhum retorno registrado.</p>}</section></>}

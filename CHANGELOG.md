@@ -36,3 +36,7 @@
 ## 0.0.8
 - Vendedores individuais com login e TOTP, permissões de PDV e histórico próprio, bloqueio e invalidação de sessões.
 - Painel de equipe, catálogo sanitizado para vendedor, migração incremental 006 e testes de autorização.
+
+## 0.0.9
+- Pedidos manuais com histórico, confirmação, cancelamento e conversão transacional em venda; notificações internas de reposição e retorno a clientes.
+- Migração incremental 007, teste de isolamento e runner Chromium fixado em Ubuntu 24.04.
