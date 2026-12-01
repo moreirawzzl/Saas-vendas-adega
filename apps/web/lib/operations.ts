@@ -4,7 +4,8 @@ import {randomUUID,createHash} from 'node:crypto';
 import type {PoolClient} from 'pg';
 import {redirect} from 'next/navigation';
 import {auth} from '../auth';
-import {authEnabled,withDb} from './db';
+import {authEnabled,withDb,commercialRequired} from './db';
+import {subscriptionAllows,type Subscription} from '../../../packages/core/src/subscription';
 import {staffAllows,type StaffAction} from '../../../packages/auth/src/staff-policy';
 import {parseHundredths} from '../../../packages/core/src/pricing';
 export class OperationError extends Error {}
@@ -21,6 +22,8 @@ export async function tx<T>(actor:Owner,fn:(c:PoolClient)=>Promise<T>,action:Sta
  await c.query("SELECT set_config('app.tenant_id',$1,true)",[actor.tenantId]);
  const m=await c.query("SELECT role,active,can_sell,can_view_own_sales,session_version FROM app.membership WHERE tenant_id=$1 AND user_id=$2 FOR SHARE",[actor.tenantId,actor.id]);
  const grant=m.rows[0];if(!grant||grant.session_version!==actor.sessionVersion||!staffAllows({role:grant.role,active:grant.active,canSell:grant.can_sell,canViewOwnSales:grant.can_view_own_sales},action))throw new OperationError('Acesso não autorizado.');
+ const plan=(await c.query('SELECT plan,status,valid_until FROM app.subscription WHERE tenant_id=$1',[actor.tenantId])).rows[0] as Subscription|undefined;
+ if(!subscriptionAllows(plan,commercialRequired()))throw new OperationError('Acesso comercial indisponível. Contate o suporte.');
  const out=await fn(c);await c.query('COMMIT');return out;
  }catch(e){await c.query('ROLLBACK');throw e}});
 }

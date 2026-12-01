@@ -48,7 +48,7 @@ test('owner and seller complete actual browser flow with permission revocation',
  await employee.goto('/minhas-vendas');
  await expect(employee.getByRole('row').filter({hasText:'Concluída'})).toHaveCount(1);
  await page.goto('/estoque');
- await expect(page.getByRole('row').filter({hasText:'Refrigerante E2E'}).filter({hasText:'29'})).toHaveCount(1);
+ await expect(page.getByRole('region',{name:'Saldo atual'}).getByRole('row').filter({hasText:'Refrigerante E2E'}).filter({hasText:'29'})).toHaveCount(1);
  await page.goto('/caixa');
  await expect(page.getByText(/R\$\s*60,00/)).toBeVisible();
  await page.goto('/equipe');
@@ -64,7 +64,7 @@ test('owner and seller complete actual browser flow with permission revocation',
  await page.getByRole('button',{name:'Confirmar estorno'}).click();
  await expect(page.getByText('Estorno registrado. Estoque e indicadores atualizados.')).toBeVisible();
  await page.goto('/estoque');
- await expect(page.getByRole('row').filter({hasText:'Refrigerante E2E'}).filter({hasText:'30'})).toHaveCount(1);
+ await expect(page.getByRole('region',{name:'Saldo atual'}).getByRole('row').filter({hasText:'Refrigerante E2E'}).filter({hasText:'30'})).toHaveCount(1);
  await page.goto('/caixa');
  await expect(page.getByText(/R\$\s*50,00/).first()).toBeVisible();
  await page.getByLabel('Dinheiro contado (R$)').fill('50,00');

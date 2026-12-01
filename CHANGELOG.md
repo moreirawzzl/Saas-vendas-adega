@@ -45,3 +45,6 @@
 - Foto opcional do comprovante vinculada ao carrinho, QR assinado com autenticação, imagem privada reprocessada no servidor e vínculo transacional à venda.
 
 - Reforço de QR: token aleatório de 256 bits, hash, cinco minutos, uso único, revogação e invalidação na venda; atualização sharp 0.35.6 indicada pela auditoria.
+
+## 0.0.11
+- Planos manuais, validade, suspensão, histórico administrativo, página Meu plano e isolamento. Corrigido teste de saldo para distinguir histórico.

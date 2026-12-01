@@ -1,7 +1,7 @@
 {
   "name": "adega-saas",
   "private": true,
-  "version": "0.0.10",
+  "version": "0.0.11",
   "type": "module",
   "packageManager": "pnpm@10.11.0",
   "engines": {
@@ -28,7 +28,9 @@
     "db:seller": "node --env-file=.env scripts/create-seller.mjs",
     "test:browser": "playwright test",
     "db:windows:backup": "node scripts/backup-windows.mjs",
-    "db:windows:rotate-2fa": "node scripts/setup-windows.mjs rotate-2fa"
+    "db:windows:rotate-2fa": "node scripts/setup-windows.mjs rotate-2fa",
+    "commercial:list": "node scripts/commercial.mjs list",
+    "commercial:set": "node scripts/commercial.mjs set"
   },
   "dependencies": {
     "next": "16.4.6",

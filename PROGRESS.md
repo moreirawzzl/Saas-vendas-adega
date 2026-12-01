@@ -69,3 +69,6 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Implementação de upload e QR autenticado, limites e isolamento de imagem, migração 008. CI e teste real em celular pendentes. QR remoto exige HTTPS e configuração futura de produção. Não há gateway de pagamento nem emissão fiscal.
 
 - Reforço do QR e migração 009: ticket aleatório de uso único, hash, TTL de cinco minutos, revogação, invalidação na venda e atualização sharp 0.35.6. Terminal físico e antivírus/quarentena ainda não implementados; não publicar em produção.
+
+## v0.0.11
+- Build e audit da versão anterior aprovados; E2E confirmou operação até estorno, mas seletor de estoque contou histórico junto com saldo. Corrigido seletor. Adicionado controle comercial manual e migração 010; testes pendentes. Não equivale a pagamentos ou lançamento comercial.
