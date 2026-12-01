@@ -36,3 +36,29 @@ body{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;letter-spa
 .ops-form textarea{width:100%;resize:vertical;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:7px;padding:10px 12px;font:inherit}.contact-actions{display:flex;gap:6px;align-items:center}.sidebar nav{overflow-y:auto;min-height:0}.sidebar-bottom{flex-shrink:0}
 
 .staff-list{display:grid;gap:12px}.staff-item{border:1px solid var(--border);border-radius:8px;padding:16px}.staff-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin-bottom:0}.staff-form .secondary{justify-self:start}@media(max-width:760px){.staff-form{grid-template-columns:1fr}}
+
+/* Detail pass: consistent radii, translucent borders, layered dark surfaces. */
+:root{--card-radius:16px;--card-inset:8px;--inner-radius:calc(var(--card-radius) - var(--card-inset));--detail-border:rgba(32,35,40,.12);--surface-overlay:#fff;--surface-inset:#f4f5f7}
+[data-theme=dark]{--detail-border:rgba(237,240,243,.12);--surface-overlay:#25292e;--surface-inset:#14171a;--surface-raised:#25292e}
+@supports(color:oklch(50% .1 90)){
+ :root{--brand-500:oklch(74% .145 82);--ring:oklch(49% .115 72);--surface-inset:oklch(96% .006 250)}
+ [data-theme=dark]{--brand-500:oklch(82% .14 85);--ring:oklch(86% .12 85);--surface-overlay:oklch(28% .014 250);--surface-inset:oklch(20% .012 250);--surface-raised:var(--surface-overlay)}
+}
+.panel{border-radius:var(--card-radius);border-color:var(--detail-border)}
+.panel :is(.stock-alert,.staff-item,.catalog-item,.notice,.public-product-icon){border-radius:var(--inner-radius)}
+:is(.primary,.secondary,.icon-button,.nav){border-radius:var(--inner-radius)}
+:is(.stock-alert,.staff-item,.catalog-item){border-color:var(--detail-border)}
+[data-theme=dark] :is(.panel,.kpi){background-color:var(--surface);box-shadow:none}
+[data-theme=dark] :is(.stock-alert,.staff-item,.catalog-item,.public-product-icon){background-color:var(--surface-overlay)}
+[data-theme=dark] :is(.ops-form input,.ops-form textarea,.ops-form select){background-color:var(--surface-inset)}
+.nav svg{stroke-width:1.75}.nav.active svg,.primary svg{stroke-width:2.15}
+@supports(background:linear-gradient(90deg in oklch,#d8a320,#efbc45)){
+ .primary:not(:disabled){background:linear-gradient(110deg in oklch,var(--brand-500),#efbc45)}
+}
+.theme-icon-swap{display:inline-flex;animation:adega-icon-swap 180ms var(--ease) both}
+@keyframes adega-icon-swap{from{opacity:.35;filter:blur(3px);transform:scale(.93)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+/* Fade is restricted to non-interactive decorative overflow strips. */
+.design-scroll-fade{mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+[data-theme=light] .product-image--white-bg{mix-blend-mode:multiply}
+@supports(min-height:100dvh){.workspace-shell,.auth-shell,.public-shell{min-height:100dvh}.sidebar{height:100dvh}}
+@media(prefers-reduced-motion:reduce){.theme-icon-swap{animation:none}}
