@@ -22,7 +22,9 @@ test('owner and seller complete actual browser flow with permission revocation',
  await page.getByRole('button',{name:'Salvar produto'}).click();
  await expect(page.getByText('Produto salvo.')).toBeVisible();
  await page.goto('/estoque');
- await page.getByLabel('Produto',{exact:true}).selectOption({label:'Refrigerante E2E · 0 un.'});
+ await expect(page.getByRole('heading',{name:'Estoque',exact:true})).toBeVisible();
+ await expect(page.getByRole('combobox',{name:'Produto',exact:true})).toBeVisible();
+ await page.getByRole('combobox',{name:'Produto',exact:true}).selectOption({label:'Refrigerante E2E · 0 un.'});
  await page.getByLabel('Movimentação (+ entrada / − saída)').fill('30');
  await page.getByLabel('Motivo',{exact:true}).fill('Recebimento E2E');
  await page.getByRole('button',{name:'Registrar movimentação'}).click();
