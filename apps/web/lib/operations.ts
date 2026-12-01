@@ -22,6 +22,7 @@ export async function tx<T>(actor:Owner,fn:(c:PoolClient)=>Promise<T>,action:Sta
  await c.query("SELECT set_config('app.tenant_id',$1,true)",[actor.tenantId]);
  const m=await c.query("SELECT role,active,can_sell,can_view_own_sales,session_version FROM app.membership WHERE tenant_id=$1 AND user_id=$2 FOR SHARE",[actor.tenantId,actor.id]);
  const grant=m.rows[0];if(!grant||grant.session_version!==actor.sessionVersion||!staffAllows({role:grant.role,active:grant.active,canSell:grant.can_sell,canViewOwnSales:grant.can_view_own_sales},action))throw new OperationError('Acesso não autorizado.');
+ await c.query('SELECT pg_advisory_xact_lock_shared(hashtextextended($1,0))',[actor.tenantId+':subscription']);
  const plan=(await c.query('SELECT plan,status,valid_until FROM app.subscription WHERE tenant_id=$1',[actor.tenantId])).rows[0] as Subscription|undefined;
  if(!subscriptionAllows(plan,commercialRequired()))throw new OperationError('Acesso comercial indisponível. Contate o suporte.');
  const out=await fn(c);await c.query('COMMIT');return out;

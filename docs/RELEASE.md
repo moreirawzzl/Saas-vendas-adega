@@ -7,3 +7,5 @@ No production launch is authorized by this document. First run all CI gates and 
 - Test restoration and define retention/backup encryption and alerting; establish LGPD rights handling, terms/privacy and contracts, price and support SLA.
 - Verify receipts and camera on real phone; antivirus/quarantine and terminal binding pending.
 - Decide storefront, customer login, payments and delivery scope; no automatic payment or bot integration enabled. Manual plans and assisted account activation are available, not a subscription gateway.
+
+The commercial plan update takes an exclusive advisory lock; business transactions take a shared lock and recheck subscription status. Browser scenarios include invitation activation, replay and suspended access. Verify new CI before release.

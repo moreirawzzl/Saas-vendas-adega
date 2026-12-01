@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {seed,owner,seller,password,code} from './fixtures.mjs';
+import {seed,owner,seller,password,code,seedEnrollment,suspendEnrollment} from './fixtures.mjs';
 test.beforeAll(seed);
 async function login(page,account){
  await page.goto('/login');
@@ -108,5 +108,26 @@ test('owner and seller complete actual browser flow with permission revocation',
  await expect(page.getByText('Concluído',{exact:false}).first()).toBeVisible();
  await page.goto('/notificacoes');
  await expect(page.getByRole('heading',{name:'Notificações'})).toBeVisible();
+ const invite=await seedEnrollment();
+ const newContext=await browser.newContext({baseURL:'http://127.0.0.1:3100'});
+ try{const customer=await newContext.newPage();
+ await customer.goto('/ativar?convite='+invite.token);
+ await expect(customer.getByRole('heading',{name:'Ative sua conta'})).toBeVisible();
+ await customer.getByLabel('Crie sua senha').fill(password);
+ await customer.getByLabel('Repita a senha').fill(password);
+ await customer.getByLabel('Código do autenticador').fill(code(invite.account));
+ await customer.getByRole('button',{name:'Ativar minha conta'}).click();
+ await expect(customer.getByText(/Conta ativada/)).toBeVisible();
+ await customer.goto('/ativar?convite='+invite.token);
+ await expect(customer.getByText(/Convite inválido, expirado ou já utilizado/)).toBeVisible();
+ await suspendEnrollment(invite.tenant);
+ await customer.goto('/login');
+ await customer.getByLabel('Identificador da adega').fill('e2e-invite');
+ await customer.getByLabel('E-mail').fill(invite.account.email);
+ await customer.getByLabel('Senha',{exact:true}).fill(password);
+ await customer.getByLabel('Código do autenticador').fill(code(invite.account,1));
+ await customer.getByRole('button',{name:'Entrar',exact:true}).click();
+ await expect(customer.getByRole('alert')).toBeVisible();
+ }finally{await newContext.close()}
  }finally{await context.close()}
 });

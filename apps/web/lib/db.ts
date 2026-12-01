@@ -13,7 +13,7 @@ function pool(kind:'identity'|'business'){
 }
 export async function withDb<T>(kind:'identity'|'business',fn:(c:PoolClient)=>Promise<T>):Promise<T>{
  const c=await pool(kind).connect();
- try{const r=await c.query("SELECT current_user AS name, rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user");const role=r.rows[0];if(!role||role.name!==(kind==='identity'?'adega_auth':'adega_app')||role.rolsuper||role.rolbypassrls)throw new Error('Unsafe database role');return await fn(c)}finally{c.release()}
+ try{const r=await c.query("SELECT current_user AS name, rolsuper, rolbypassrls,rolcreaterole,rolcreatedb FROM pg_roles WHERE rolname=current_user");const role=r.rows[0];if(!role||role.name!==(kind==='identity'?'adega_auth':'adega_app')||role.rolsuper||role.rolbypassrls||role.rolcreaterole||role.rolcreatedb)throw new Error('Unsafe database role');return await fn(c)}finally{c.release()}
 }
 export async function membership(tenantId:string,accountId:string){
  return withDb('business',async c=>{await c.query('BEGIN');try{

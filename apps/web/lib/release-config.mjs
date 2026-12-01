@@ -9,9 +9,9 @@ export function releaseConfig(env){
  try{const u=new URL(env.AUTH_URL);if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash||!u.hostname.includes('.')||['localhost','127.0.0.1'].includes(u.hostname)||u.hostname.endsWith('.local'))throw Error();origin=u.origin;}catch{errors.push('AUTH_URL HTTPS')}
  const urls=[];
  for(const [key,role] of [['APP_DATABASE_URL','adega_app'],['AUTH_DATABASE_URL','adega_auth']]){
-  try{const u=new URL(env[key]);if(!['postgres:','postgresql:'].includes(u.protocol)||u.username!==role||!u.password||!u.hostname||u.searchParams.get('sslmode')!=='verify-full'||u.searchParams.has('sslrootcert')||u.searchParams.has('uselibpqcompat')||[...u.searchParams.keys()].some(k=>k!=='sslmode')||!u.pathname.slice(1))throw Error();urls.push(u);}catch{errors.push(key+' (separate role, verified TLS)')}
+  try{const u=new URL(env[key]);if(!['postgres:','postgresql:'].includes(u.protocol)||u.username!==role||!u.password||!u.hostname||u.searchParams.getAll('sslmode').length!==1||u.searchParams.get('sslmode')!=='verify-full'||u.searchParams.has('sslrootcert')||u.searchParams.has('uselibpqcompat')||[...u.searchParams.keys()].some(k=>k!=='sslmode')||!u.pathname.slice(1))throw Error();urls.push(u);}catch{errors.push(key+' (separate role, verified TLS)')}
  }
- if(urls.length===2&&(urls[0].origin!==urls[1].origin||urls[0].pathname!==urls[1].pathname||urls[0].password===urls[1].password))errors.push('same database, separate passwords');
+ if(urls.length===2&&(urls[0].host!==urls[1].host||urls[0].pathname!==urls[1].pathname||urls[0].password===urls[1].password))errors.push('same database, separate passwords');
  if(env.ADEGA_RECEIPT_ORIGIN&&env.ADEGA_RECEIPT_ORIGIN!==origin)errors.push('ADEGA_RECEIPT_ORIGIN');
  return {ok:errors.length===0,errors,origin,mode};
 }
