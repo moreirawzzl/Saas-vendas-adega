@@ -1,0 +1,11 @@
+BEGIN;
+INSERT INTO app.tenant(id,slug,name) VALUES ('97000000-0000-4000-8000-000000000001','ticket-test-a','Ticket A'),('97000000-0000-4000-8000-000000000002','ticket-test-b','Ticket B');
+INSERT INTO app.membership(tenant_id,id,user_id,role) VALUES ('97000000-0000-4000-8000-000000000001','97000000-0000-4000-8000-000000000003','97000000-0000-4000-8000-000000000004','owner');
+SET LOCAL ROLE adega_app;
+SELECT set_config('app.tenant_id','97000000-0000-4000-8000-000000000001',true);
+INSERT INTO app.receipt_ticket(tenant_id,request_id,actor_id,token_hash,expires_at) VALUES ('97000000-0000-4000-8000-000000000001','97000000-0000-4000-8000-000000000005','97000000-0000-4000-8000-000000000004',repeat('a',64),now()+interval '5 minutes');
+SELECT set_config('app.tenant_id','97000000-0000-4000-8000-000000000002',true);
+DO $$ BEGIN IF EXISTS(SELECT 1 FROM app.receipt_ticket) THEN RAISE EXCEPTION 'Ticket leaked';END IF;END $$;
+SELECT set_config('app.tenant_id','97000000-0000-4000-8000-000000000001',true);
+DO $$ DECLARE n int; BEGIN DELETE FROM app.receipt_ticket WHERE token_hash=repeat('a',64);GET DIAGNOSTICS n=ROW_COUNT;IF n<>1 THEN RAISE EXCEPTION 'Consume failed';END IF;DELETE FROM app.receipt_ticket WHERE token_hash=repeat('a',64);GET DIAGNOSTICS n=ROW_COUNT;IF n<>0 THEN RAISE EXCEPTION 'Replay';END IF;END $$;
+ROLLBACK;

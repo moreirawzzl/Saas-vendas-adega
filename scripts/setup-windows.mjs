@@ -47,7 +47,7 @@ if(mode==='owner'||mode==='seller'||mode==='rotate-2fa'){
   await db.query('BEGIN');
   try{for(const [role,password,file] of [['adega_app',appPass,'provision.sql'],['adega_auth',authPass,'provision-auth.sql']]){await db.query(await read(file));const sql=await db.query("SELECT format('ALTER ROLE %I PASSWORD %L',$1::text,$2::text) AS statement",[role,password]);await db.query(sql.rows[0].statement)}await db.query('COMMIT')}catch(e){await db.query('ROLLBACK');throw e}
   stage='migrações';
-  for(const file of ['001_foundation.sql','002_auth.sql','003_operations.sql','004_finance.sql','005_relationships.sql','006_staff.sql','007_orders.sql','008_receipts.sql'])await db.query(await read('migrations/'+file));
+  for(const file of ['001_foundation.sql','002_auth.sql','003_operations.sql','004_finance.sql','005_relationships.sql','006_staff.sql','007_orders.sql','008_receipts.sql','009_receipt_tickets.sql'])await db.query(await read('migrations/'+file));
   stage='verificação de acesso';
   for(const [key,expected] of [['APP_DATABASE_URL','adega_app'],['AUTH_DATABASE_URL','adega_auth']]){
    const client=new pg.Client({connectionString:config[key],connectionTimeoutMillis:5000});

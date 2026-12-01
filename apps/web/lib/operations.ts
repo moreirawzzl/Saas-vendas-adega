@@ -83,6 +83,7 @@ export async function registerSale(a:Owner,f:FormData){
  for(const line of lines){const p=byId.get(line.id);await c.query('INSERT INTO app.sale_item(tenant_id,sale_id,product_id,name_snapshot,quantity,unit_price_cents,unit_cost_cents) VALUES($1,$2,$3,$4,$5,$6,$7)',[a.tenantId,saleId,line.id,p.name,line.quantity,p.price_cents,p.cost_cents]);const changed=await c.query('UPDATE app.product SET on_hand=on_hand-$1 WHERE tenant_id=$2 AND id=$3 AND on_hand-reserved >= $1',[line.quantity,a.tenantId,line.id]);if(changed.rowCount!==1)throw new OperationError('Estoque insuficiente.');await c.query("INSERT INTO app.stock_ledger(tenant_id,id,product_id,delta,reason,actor_id,sale_id) VALUES($1,$2,$3,$4,'Venda presencial',$5,$6)",[a.tenantId,randomUUID(),line.id,-line.quantity,a.id,saleId]);}
  if(orderId){await c.query("UPDATE app.customer_order SET status='completed',sale_id=$3,updated_at=now() WHERE tenant_id=$1 AND id=$2",[a.tenantId,orderId,saleId]);await audit(c,a,'order.complete',orderId);}
  await c.query('UPDATE app.receipt_photo SET sale_id=$2 WHERE tenant_id=$1 AND request_id=$2 AND actor_id=$3',[a.tenantId,saleId,a.id]);
+ await c.query('DELETE FROM app.receipt_ticket WHERE tenant_id=$1 AND request_id=$2 AND actor_id=$3',[a.tenantId,saleId,a.id]);
  await audit(c,a,'sale.record',saleId);
  await c.query("INSERT INTO app.outbox_event(tenant_id,id,event_type,payload) VALUES($1,$2,'sale.recorded',$3::jsonb)",[a.tenantId,randomUUID(),JSON.stringify({saleId})]);
  return saleId;

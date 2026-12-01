@@ -83,6 +83,8 @@ test('owner and seller complete actual browser flow with permission revocation',
  await page.getByRole('link',{name:'Finalizar no PDV'}).click();
  await expect(page.getByText(/Finalizando pedido/)).toBeVisible();
  await page.getByText('Comprovante opcional — foto ou QR Code').click();
+ await page.getByRole('button',{name:'Gerar QR / link'}).click();
+ await expect(page.getByRole('link',{name:'Abrir câmera / anexar foto'})).toBeVisible();
  const url=await page.getByRole('link',{name:'Abrir câmera / anexar foto'}).getAttribute('href');
  const receipt=await page.context().newPage();
  try{
@@ -92,6 +94,8 @@ test('owner and seller complete actual browser flow with permission revocation',
  await expect(receipt.getByText('Foto pronta para envio.')).toBeVisible();
  await receipt.getByRole('button',{name:'Enviar comprovante'}).click();
  await expect(receipt.getByText(/Comprovante vinculado/)).toBeVisible();
+ await receipt.goto(url);
+ await expect(receipt.getByRole('heading',{name:'QR indisponível'})).toBeVisible();
  }finally{await receipt.close()}
  await page.getByLabel('Confirmo que recebi o pagamento presencialmente.').check();
  await page.getByRole('button',{name:'Finalizar venda'}).click();

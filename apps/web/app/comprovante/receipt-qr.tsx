@@ -1,10 +1,4 @@
-import QRCode from 'qrcode';
-import {issueReceiptTicket} from '../../lib/receipt-ticket';
-import type {Owner} from '../../lib/operations';
-export async function ReceiptQR({actor,requestId}:{actor:Owner;requestId:string}){
- const token=issueReceiptTicket(actor.tenantId,actor.id,requestId,process.env.AUTH_SECRET??'');
- const relative='/comprovante/capturar?ticket='+encodeURIComponent(token);
- let absolute:string|undefined,qr:string|undefined;
- try{const origin=new URL(process.env.ADEGA_RECEIPT_ORIGIN??process.env.AUTH_URL??'');if(origin.protocol==='https:'&&!origin.username&&!origin.password&&!origin.search&&!origin.hash&&origin.pathname==='/'){absolute=new URL(relative,origin).href;qr=await QRCode.toDataURL(absolute,{width:224,margin:2,errorCorrectionLevel:'M'});}}catch{}
- return <details className="panel" style={{marginTop:16}}><summary>Comprovante opcional — foto ou QR Code</summary><p>O comprovante fica vinculado a este carrinho. O link expira em 15 minutos e exige login na mesma conta. Não substitui uma nota fiscal.</p>{qr&&absolute?<><img width={224} height={224} src={qr} alt="QR Code para fotografar o comprovante na mesma conta"/><p>Escaneie pelo celular e confirme o envio.</p></>:<p className="muted">O QR para outro dispositivo exige um endereço HTTPS acessível (ADEGA_RECEIPT_ORIGIN). Neste ambiente local, use o botão no computador.</p>}<a className="secondary" href={relative} target="_blank" rel="noopener noreferrer">Abrir câmera / anexar foto</a></details>;
-}
+'use client';
+import {useActionState} from 'react';
+import {generateQR} from './qr-actions';
+export function ReceiptQR({requestId}:{requestId:string}){const [s,action,pending]=useActionState(generateQR.bind(null,requestId),{error:'',link:'',qr:'',message:''});return <details className="panel" style={{marginTop:16}}><summary>Comprovante opcional — foto ou QR Code</summary><p>Vinculado ao carrinho. O QR expira em cinco minutos, só permite um envio e exige login na mesma conta.</p><form action={action} className="ops-form"><div className="quick-links"><button className="secondary" name="op" value="generate" disabled={pending}>Gerar QR / link</button>{s.link&&<button className="secondary" name="op" value="revoke" disabled={pending}>Cancelar QR</button>}</div></form>{s.error&&<p className="error" role="alert">{s.error}</p>}{s.message&&<p role="status">{s.message}</p>}{s.link&&<>{s.qr?<><img width={224} height={224} src={s.qr} alt="QR Code para fotografar o comprovante"/><p>Escaneie pelo celular e confirme o envio.</p></>:<p className="muted">QR remoto exige endereço HTTPS configurado; em ambiente local use o botão abaixo.</p>}<a className="secondary" href={s.link} target="_blank" rel="noopener noreferrer">Abrir câmera / anexar foto</a></>}</details>}
