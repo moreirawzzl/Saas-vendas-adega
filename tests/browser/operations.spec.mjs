@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import sharp from 'sharp';
 import {seed,owner,seller,password,code,seedEnrollment,suspendEnrollment} from './fixtures.mjs';
 test.beforeAll(seed);
 async function login(page,account){
@@ -92,7 +93,9 @@ test('owner and seller complete actual browser flow with permission revocation',
  try{
  await receipt.goto(url);
  await expect(receipt.getByRole('heading',{name:'Fotografar comprovante'})).toBeVisible();
- await receipt.getByLabel('Foto do recibo').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X6WQAAAAASUVORK5CYII=','base64')});
+ await expect(receipt.getByLabel('Foto do recibo')).toBeEnabled();
+ const synthetic=await sharp({create:{width:200,height:300,channels:3,background:'#ffffff'}}).png().toBuffer();
+ await receipt.getByLabel('Foto do recibo').setInputFiles({name:'test.png',mimeType:'image/png',buffer:synthetic});
  await expect(receipt.getByText('Foto pronta para envio.')).toBeVisible();
  await receipt.getByRole('button',{name:'Enviar comprovante'}).click();
  await expect(receipt.getByText(/Comprovante vinculado/)).toBeVisible();

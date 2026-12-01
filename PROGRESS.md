@@ -78,3 +78,5 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 
 ## v0.0.13
 - Adicionada configuração de release e documentação de staging/produção. Nenhum ambiente online configurado, nenhuma aprovação comercial. Gates de segurança/backup/fluxos reais pendentes.
+
+- Operação browser chegou a pedido confirmado, PDV e abertura do link de comprovante. Teste travou no preparo de imagem sintética. Fixture substituída por PNG gerado via sharp; input habilitado somente após hidratação React. Novos testes de convite/suspensão adicionados. Resultado ainda pendente.
