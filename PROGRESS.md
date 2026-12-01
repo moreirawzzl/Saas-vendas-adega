@@ -80,3 +80,6 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Adicionada configuração de release e documentação de staging/produção. Nenhum ambiente online configurado, nenhuma aprovação comercial. Gates de segurança/backup/fluxos reais pendentes.
 
 - Operação browser chegou a pedido confirmado, PDV e abertura do link de comprovante. Teste travou no preparo de imagem sintética. Fixture substituída por PNG gerado via sharp; input habilitado somente após hidratação React. Novos testes de convite/suspensão adicionados. Resultado ainda pendente.
+
+## Integrações externas (piloto)
+Consulta de código de barras no cadastro (Open Food Facts, preenchimento revisável) e CNPJ no painel. Laboratório local de credencial Mercado Pago somente leitura TEST- e cotação sandbox Melhor Envio, restrito a tenant sintético explicitamente configurado. Não existe cobrança Pix automática, webhook financeiro ou compra de frete; integração comercial multi-tenant exige OAuth por estabelecimento, armazenamento cifrado, conciliação e teste. Nenhum token provisionado; testes de rede e browser pendentes. Não publicar como pagamento integrado.

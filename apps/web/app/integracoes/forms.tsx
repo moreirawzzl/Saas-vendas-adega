@@ -1,0 +1,9 @@
+'use client';
+import {useActionState} from 'react';
+import {lookupCompany,checkPayment,quoteShipping} from './actions';
+export function IntegrationForms({lab}:{lab:boolean}){
+ const [c,ca,cp]=useActionState(lookupCompany,{error:'',result:''});
+ const [p,pa,pp]=useActionState(checkPayment,{error:'',result:''});
+ const [s,sa,sp]=useActionState(quoteShipping,{error:'',quotes:[]});
+ return <div className="ops-columns"><section className="panel"><h2>BrasilAPI · CNPJ</h2><form className="ops-form" action={ca}><label>CNPJ<input name="cnpj" required maxLength={18}/></label><button className="primary" disabled={cp}>Consultar empresa</button>{c.error&&<p role="alert" className="error">{c.error}</p>}{c.result&&<p role="status">{c.result}</p>}</form></section><section className="panel"><h2>Mercado Pago · laboratório</h2><p>Verificação de credencial TEST-. Não cria Pix, pagamentos ou preferências.</p><form action={pa} className="ops-form"><button className="primary" disabled={!lab||pp}>Testar conexão</button>{p.error&&<p role="alert">{p.error}</p>}{p.result&&<p role="status">{p.result}</p>}</form></section><section className="panel"><h2>Melhor Envio · sandbox</h2><p>Simulação de cotação de um volume. Não compra etiquetas e não altera pedidos.</p><form className="ops-form" action={sa}><fieldset disabled={!lab||sp}><label>CEP origem<input name="from" required maxLength={9}/></label><label>CEP destino<input name="to" required maxLength={9}/></label>{[['width','Largura (cm)'],['height','Altura (cm)'],['length','Comprimento (cm)'],['weight','Peso (kg)'],['value','Valor segurado (R$)']].map(([name,label])=><label key={name}>{label}<input name={name} type="number" min={name==='value'?0:0.01} step="0.01" required/></label>)}<button className="primary">Simular frete</button></fieldset>{s.error&&<p role="alert">{s.error}</p>}{s.quotes.map((q,i)=><p key={i}>{q.company} · {q.name} · R$ {q.price} · {q.days??'—'} dias</p>)}</form></section></div>
+}
