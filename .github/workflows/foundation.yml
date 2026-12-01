@@ -61,3 +61,6 @@ jobs:
 
       - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/migrations/011_enrollment.sql
       - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/tests/enrollment-isolation.sql
+
+      - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/migrations/012_storefront.sql
+      - run: psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/db/tests/storefront-isolation.sql
