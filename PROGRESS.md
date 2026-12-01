@@ -80,3 +80,6 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Adicionada configuração de release e documentação de staging/produção. Nenhum ambiente online configurado, nenhuma aprovação comercial. Gates de segurança/backup/fluxos reais pendentes.
 
 - Operação browser chegou a pedido confirmado, PDV e abertura do link de comprovante. Teste travou no preparo de imagem sintética. Fixture substituída por PNG gerado via sharp; input habilitado somente após hidratação React. Novos testes de convite/suspensão adicionados. Resultado ainda pendente.
+
+## v0.0.14 — Loja virtual piloto
+- Loja pública por identificador, ativação pelo proprietário, catálogo de itens disponíveis, carrinho, pedido de visitante com telefone, retirada/entrega a combinar, preferência de pagamento e acompanhamento por link privado. Pedido entra na tabela existente como pendente; estoque e financeiro só mudam na finalização pelo PDV. Migração 012, limites iniciais por loja/telefone e isolamento SQL. Sem cobrança online, reserva, contas de clientes ou cálculo de frete. CI, E2E, revisão de segurança e homologação ainda pendentes. Não liberar produção.
