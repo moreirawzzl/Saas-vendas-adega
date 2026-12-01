@@ -1,7 +1,7 @@
 {
   "name": "adega-saas",
   "private": true,
-  "version": "0.0.9",
+  "version": "0.0.10",
   "type": "module",
   "packageManager": "pnpm@10.11.0",
   "engines": {
@@ -38,7 +38,9 @@
     "pg": "8.16.3",
     "@node-rs/argon2": "2.0.2",
     "server-only": "0.0.1",
-    "lucide-react": "0.468.0"
+    "lucide-react": "0.468.0",
+    "qrcode": "1.5.4",
+    "sharp": "0.34.5"
   },
   "devDependencies": {
     "typescript": "5.8.3",
@@ -46,6 +48,7 @@
     "@types/react": "19.0.12",
     "@types/react-dom": "19.0.4",
     "@types/pg": "8.15.5",
-    "@playwright/test": "1.58.2"
+    "@playwright/test": "1.58.2",
+    "@types/qrcode": "1.5.5"
   }
 }

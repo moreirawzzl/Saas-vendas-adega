@@ -40,3 +40,6 @@
 ## 0.0.9
 - Pedidos manuais com histórico, confirmação, cancelamento e conversão transacional em venda; notificações internas de reposição e retorno a clientes.
 - Migração incremental 007, teste de isolamento e runner Chromium fixado em Ubuntu 24.04.
+
+## 0.0.10
+- Foto opcional do comprovante vinculada ao carrinho, QR assinado com autenticação, imagem privada reprocessada no servidor e vínculo transacional à venda.

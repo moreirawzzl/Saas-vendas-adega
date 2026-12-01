@@ -1,0 +1,10 @@
+BEGIN;
+INSERT INTO app.tenant(id,slug,name) VALUES ('98000000-0000-4000-8000-000000000001','receipt-test-a','Receipt A'),('98000000-0000-4000-8000-000000000002','receipt-test-b','Receipt B');
+INSERT INTO app.membership(tenant_id,id,user_id,role) VALUES ('98000000-0000-4000-8000-000000000001','98000000-0000-4000-8000-000000000003','98000000-0000-4000-8000-000000000004','owner');
+SET LOCAL ROLE adega_app;
+SELECT set_config('app.tenant_id','98000000-0000-4000-8000-000000000001',true);
+INSERT INTO app.receipt_photo(tenant_id,request_id,actor_id,jpeg) VALUES ('98000000-0000-4000-8000-000000000001','98000000-0000-4000-8000-000000000005','98000000-0000-4000-8000-000000000004',decode('ffd8ffd9','hex'));
+DO $$ BEGIN IF (SELECT count(*) FROM app.receipt_photo)<>1 THEN RAISE EXCEPTION 'Receipt not visible';END IF;END $$;
+SELECT set_config('app.tenant_id','98000000-0000-4000-8000-000000000002',true);
+DO $$ BEGIN IF EXISTS(SELECT 1 FROM app.receipt_photo) THEN RAISE EXCEPTION 'Receipt leaked';END IF;END $$;
+ROLLBACK;

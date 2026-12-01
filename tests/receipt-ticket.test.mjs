@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {issueReceiptTicket,verifyReceiptTicket} from '../packages/core/src/receipt-ticket.ts';
+test('ticket is signed, scoped and expires',()=>{const id='99000000-0000-4000-8000-000000000001',secret='a'.repeat(64),now=1000000,t=issueReceiptTicket(id,id,id,secret,now);assert.equal(verifyReceiptTicket(t,secret,now).request,id);assert.equal(verifyReceiptTicket(t,'b'.repeat(64),now),null);assert.equal(verifyReceiptTicket(t,secret,now+900000),null);assert.equal(verifyReceiptTicket('x'+t,secret,now),null);});

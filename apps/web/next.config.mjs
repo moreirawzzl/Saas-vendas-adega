@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 export default {
  poweredByHeader:false,
- serverExternalPackages:['pg','@node-rs/argon2'],
+ serverExternalPackages:['pg','@node-rs/argon2','sharp'],
  turbopack:{root},
  async headers(){return [{source:'/:path*',headers:[
  {key:'X-Content-Type-Options',value:'nosniff'},

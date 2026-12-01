@@ -64,3 +64,6 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 - Corrigido ambiente do gate Chromium: Ubuntu 26.04 era incompatível com Playwright 1.58.2. Fixado Ubuntu 24.04; teste real ainda precisa passar.
 - Pedidos manuais, finalização por proprietário via PDV, central de alertas e lembretes internos de retorno. Sem reserva em pedido; preço conferido na venda. Migração 007 e testes. CI pendente.
 - Ainda pendentes: captura de recibo, loja pública, envio externo, bot/WhatsApp, onboarding, planos, pagamentos, produção, testes de restauração e segurança integral.
+
+## v0.0.10 — Comprovantes
+- Implementação de upload e QR autenticado, limites e isolamento de imagem, migração 008. CI e teste real em celular pendentes. QR remoto exige HTTPS e configuração futura de produção. Não há gateway de pagamento nem emissão fiscal.
