@@ -72,3 +72,6 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 
 ## v0.0.11
 - Build e audit da versão anterior aprovados; E2E confirmou operação até estorno, mas seletor de estoque contou histórico junto com saldo. Corrigido seletor. Adicionado controle comercial manual e migração 010; testes pendentes. Não equivale a pagamentos ou lançamento comercial.
+
+## v0.0.12
+- Convite assistido de proprietário e vendedor, com token hash, prazo, revogação, TOTP e acesso restrito. SQL e build ainda precisam passar. Nenhum deploy ou cobrança.

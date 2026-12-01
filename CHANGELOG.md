@@ -48,3 +48,6 @@
 
 ## 0.0.11
 - Planos manuais, validade, suspensão, histórico administrativo, página Meu plano e isolamento. Corrigido teste de saldo para distinguir histórico.
+
+## 0.0.12
+- Ativação assistida por convite privado, senha escolhida pelo cliente, TOTP, consumo atômico e migração 011.

@@ -66,3 +66,6 @@ Migrações 008 e 009 incrementais. No PDV, abra Comprovante opcional e clique e
 
 ## v0.0.11 — Contratação assistida
 Migração 010. Painel Meu plano, controle comercial por adega com teste/essencial/profissional, validade e suspensão. Administração técnica: configure MIGRATION_DATABASE_URL temporariamente em terminal privado, execute npm run commercial:list ou npm run commercial:set. Não compartilhe credenciais nem as configure no servidor web. Nenhuma cobrança integrada; preços e contratos são decisão do operador. Sem assinatura local, acesso anterior continua válido; ADEGA_REQUIRE_SUBSCRIPTION=1 testa exigência. Acesso de produção continua bloqueado.
+
+## v0.0.12 — Convites de ativação
+Migração 011. Operador autorizado usa npm run commercial:invite -- owner (nova adega com avaliação), seller (adega existente) ou revoke. Exige MIGRATION_DATABASE_URL temporária, ADEGA_TOTP_KEY e AUTH_URL do ambiente; não exponha no runtime web. O cliente recebe link privado de 24h, define senha própria e confirma TOTP no navegador. O token só é armazenado por hash; a ativação é atômica e de uso único. Não enviar links em canais públicos. Login de produção continua bloqueado até validação e configuração.

@@ -33,3 +33,6 @@ Concessões explícitas can_sell e can_view_own_sales; proprietário continua co
 
 # ADR-011 — Contratação assistida
 Planos manuais por estabelecimento com validade e situação; nenhuma cobrança automática, nenhum preço inventado. Runtime não altera planos. Operador comercial usa CLI administrativa separada, confirma identificador e registra motivo. Revalidação por sessão e transação; ambiente local sem assinatura permanece utilizável. Produção exige plano explícito. Solicitações já em andamento podem terminar após suspensão; gate de produção, convites e cobranças continuam pendentes.
+
+# ADR-012 — Ativação assistida
+Convite aleatório privado de 24 horas, hash no banco, segredo TOTP criptografado e consumo em função SQL de escopo fixo, com search_path pg_catalog e EXECUTE apenas adega_auth. O operador provisiona convite, nunca recebe senha do cliente. Cadastro aberto e automação de cobrança não habilitados. Revisão de segurança das funções, teste E2E e recuperação de conta continuam obrigatórios.

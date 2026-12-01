@@ -1,0 +1,5 @@
+'use client';
+import {useActionState} from 'react';
+import Link from 'next/link';
+import {activate} from './actions';
+export function ActivateForm({token}:{token:string}){const [s,a,p]=useActionState(activate,{error:'',ok:false});if(s.ok)return <><p className="notice" role="status">Conta ativada. Aguarde o próximo código do autenticador antes de entrar.</p><Link className="primary" href="/login">Entrar no sistema</Link></>;return <form className="ops-form" action={a}><input type="hidden" name="invite" value={token}/><label>Crie sua senha<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={512} required/></label><label>Repita a senha<input name="confirmation" type="password" autoComplete="new-password" minLength={12} required/></label><label>Código do autenticador<input name="otp" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required/></label>{s.error&&<p role="alert" className="error">{s.error}</p>}<button className="primary" disabled={p}>{p?'Ativando…':'Ativar minha conta'}</button></form>}

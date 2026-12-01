@@ -1,0 +1,4 @@
+import {enrollmentPreview} from '../../lib/enrollment';
+import {ActivateForm} from './form';
+export const dynamic='force-dynamic';
+export default async function Page({searchParams}:{searchParams:Promise<{convite?:string}>}){const {convite}=await searchParams;let e:Awaited<ReturnType<typeof enrollmentPreview>>=null;try{e=await enrollmentPreview(convite)}catch{}return <section className="panel login-panel"><h1>Ative sua conta</h1>{e&&convite?<><p>{e.name} · {e.tenant} · {e.email}</p><h2>Configure seu autenticador</h2><p>Adicione a chave abaixo ao aplicativo autenticador (TOTP, SHA1, 6 dígitos, 30 segundos). Não compartilhe esta chave nem o convite.</p><p style={{overflowWrap:'anywhere',fontFamily:'monospace'}}>{e.secret}</p><ActivateForm token={convite}/></>:<p>Convite inválido, expirado ou já utilizado. Solicite um novo ao responsável da plataforma.</p>}</section>}
