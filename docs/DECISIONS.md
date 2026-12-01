@@ -36,3 +36,6 @@ Planos manuais por estabelecimento com validade e situação; nenhuma cobrança 
 
 # ADR-012 — Ativação assistida
 Convite aleatório privado de 24 horas, hash no banco, segredo TOTP criptografado e consumo em função SQL de escopo fixo, com search_path pg_catalog e EXECUTE apenas adega_auth. O operador provisiona convite, nunca recebe senha do cliente. Cadastro aberto e automação de cobrança não habilitados. Revisão de segurança das funções, teste E2E e recuperação de conta continuam obrigatórios.
+
+# ADR-013 — Release controlada
+Homologação com HTTPS, TLS verificado no PostgreSQL, credenciais separadas, preflight e container não-root. Produção opt-in após revisão e aceite. Não expor credencial administrativa no runtime. Operação com planos ativos obrigatória no release. Não presumir disponibilidade gratuita ou contratar infraestrutura.

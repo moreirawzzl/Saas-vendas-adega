@@ -1,7 +1,7 @@
 {
   "name": "adega-saas",
   "private": true,
-  "version": "0.0.12",
+  "version": "0.0.13",
   "type": "module",
   "packageManager": "pnpm@10.11.0",
   "engines": {
@@ -31,7 +31,8 @@
     "db:windows:rotate-2fa": "node scripts/setup-windows.mjs rotate-2fa",
     "commercial:list": "node scripts/commercial.mjs list",
     "commercial:set": "node scripts/commercial.mjs set",
-    "commercial:invite": "node scripts/invite.mjs"
+    "commercial:invite": "node scripts/invite.mjs",
+    "start": "node scripts/start-release.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

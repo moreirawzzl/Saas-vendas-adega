@@ -1,11 +1,12 @@
 import 'server-only';
+import {releaseConfig} from './release-config.mjs';
 import {subscriptionAllows,type Subscription} from '../../../packages/core/src/subscription';
 import {Pool,type PoolClient} from 'pg';
 let identity:Pool|undefined;let business:Pool|undefined;
 export const commercialRequired=()=>process.env.NODE_ENV==='production'||process.env.ADEGA_REQUIRE_SUBSCRIPTION==='1';
-export function authEnabled(){return process.env.NODE_ENV==='development'&&process.env.ADEGA_LOCAL_AUTH==='1'&&!!process.env.AUTH_DATABASE_URL&&!!process.env.APP_DATABASE_URL&&!!process.env.AUTH_SECRET&&/^[a-f0-9]{64}$/i.test(process.env.ADEGA_TOTP_KEY??'')}
+export function authEnabled(){if(process.env.NODE_ENV==='production')return releaseConfig(process.env).ok;return process.env.NODE_ENV==='development'&&process.env.ADEGA_LOCAL_AUTH==='1'&&!!process.env.AUTH_DATABASE_URL&&!!process.env.APP_DATABASE_URL&&!!process.env.AUTH_SECRET&&/^[a-f0-9]{64}$/i.test(process.env.ADEGA_TOTP_KEY??'')}
 function pool(kind:'identity'|'business'){
- if(!authEnabled())throw new Error('Local authentication is disabled');
+ if(!authEnabled())throw new Error('Authentication is disabled');
  const options={max:4,connectionTimeoutMillis:3000,idleTimeoutMillis:15000,statement_timeout:5000};
  if(kind==='identity')return identity??=new Pool({...options,connectionString:process.env.AUTH_DATABASE_URL});
  return business??=new Pool({...options,connectionString:process.env.APP_DATABASE_URL});

@@ -75,3 +75,6 @@ Fase 1 iniciada, **não concluída**. Nenhuma fase seguinte iniciada operacional
 
 ## v0.0.12
 - Convite assistido de proprietário e vendedor, com token hash, prazo, revogação, TOTP e acesso restrito. SQL e build ainda precisam passar. Nenhum deploy ou cobrança.
+
+## v0.0.13
+- Adicionada configuração de release e documentação de staging/produção. Nenhum ambiente online configurado, nenhuma aprovação comercial. Gates de segurança/backup/fluxos reais pendentes.

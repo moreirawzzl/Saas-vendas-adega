@@ -5,6 +5,7 @@ import {authEnabled} from './lib/db';
 export const {handlers,auth,signIn,signOut}=NextAuth(()=>({
  secret:process.env.AUTH_SECRET,
  trustHost:true,
+ useSecureCookies:process.env.NODE_ENV==='production',
  pages:{signIn:'/login'},
  session:{strategy:'jwt',maxAge:8*60*60},
  providers:[Credentials({

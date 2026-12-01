@@ -51,3 +51,6 @@
 
 ## 0.0.12
 - Ativação assistida por convite privado, senha escolhida pelo cliente, TOTP, consumo atômico e migração 011.
+
+## 0.0.13
+- Preparação de release com configuração validada, TLS, papéis separados, cookies seguros, readiness e container não-root.

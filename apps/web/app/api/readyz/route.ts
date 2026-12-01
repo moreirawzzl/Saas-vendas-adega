@@ -1,0 +1,3 @@
+import {authEnabled,withDb} from '../../../lib/db';
+export const dynamic='force-dynamic';
+export async function GET(){try{if(!authEnabled())throw Error();await Promise.all([withDb('identity',async c=>{await c.query('SELECT 1 FROM identity.session LIMIT 0');await c.query("SELECT * FROM identity.enrollment_details('') LIMIT 0")}),withDb('business',async c=>{await c.query('SELECT 1 FROM app.subscription LIMIT 0');await c.query('SELECT 1 FROM app.receipt_ticket LIMIT 0')})]);return Response.json({status:'ready'},{headers:{'Cache-Control':'no-store'}});}catch{return Response.json({status:'not-ready'},{status:503,headers:{'Cache-Control':'no-store'}})}}
