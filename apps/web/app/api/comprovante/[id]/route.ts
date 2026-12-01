@@ -1,6 +1,6 @@
-import {auth} from '../../../auth';
-import {authEnabled} from '../../../lib/db';
-import {readReceipt} from '../../../lib/receipts';
+import {auth} from '../../../../auth';
+import {authEnabled} from '../../../../lib/db';
+import {readReceipt} from '../../../../lib/receipts';
 export const dynamic='force-dynamic';
 export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){
  const s=authEnabled()?await auth():null;if(!s?.user?.id)return new Response('Acesso negado',{status:401});

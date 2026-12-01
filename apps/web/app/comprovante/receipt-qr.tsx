@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import {issueReceiptTicket} from '../../../packages/core/src/receipt-ticket';
+import {issueReceiptTicket} from '../../lib/receipt-ticket';
 import type {Owner} from '../../lib/operations';
 export async function ReceiptQR({actor,requestId}:{actor:Owner;requestId:string}){
  const token=issueReceiptTicket(actor.tenantId,actor.id,requestId,process.env.AUTH_SECRET??'');

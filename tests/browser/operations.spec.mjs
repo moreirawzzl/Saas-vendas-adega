@@ -69,5 +69,38 @@ test('owner and seller complete actual browser flow with permission revocation',
  await page.getByLabel('Conferi os valores físicos do caixa.').check();
  await page.getByRole('button',{name:'Fechar caixa',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Caixa fechado'})).toBeVisible();
+ await page.goto('/pedidos');
+ await page.getByLabel('Quantidade Refrigerante E2E').fill('2');
+ await page.getByRole('button',{name:'Criar pedido'}).click();
+ await expect(page.getByText('Pendente',{exact:false}).first()).toBeVisible();
+ await page.getByRole('button',{name:'Confirmar pedido'}).click();
+ await expect(page.getByRole('link',{name:'Finalizar no PDV'})).toBeVisible();
+ await page.goto('/caixa');
+ await page.getByLabel('Dinheiro inicial no caixa (R$)').fill('0,00');
+ await page.getByRole('button',{name:'Abrir caixa',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Caixa aberto'})).toBeVisible();
+ await page.goto('/pedidos');
+ await page.getByRole('link',{name:'Finalizar no PDV'}).click();
+ await expect(page.getByText(/Finalizando pedido/)).toBeVisible();
+ await page.getByText('Comprovante opcional — foto ou QR Code').click();
+ const url=await page.getByRole('link',{name:'Abrir câmera / anexar foto'}).getAttribute('href');
+ const receipt=await page.context().newPage();
+ try{
+ await receipt.goto(url);
+ await expect(receipt.getByRole('heading',{name:'Fotografar comprovante'})).toBeVisible();
+ await receipt.getByLabel('Foto do recibo').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X6WQAAAAASUVORK5CYII=','base64')});
+ await expect(receipt.getByText('Foto pronta para envio.')).toBeVisible();
+ await receipt.getByRole('button',{name:'Enviar comprovante'}).click();
+ await expect(receipt.getByText(/Comprovante vinculado/)).toBeVisible();
+ }finally{await receipt.close()}
+ await page.getByLabel('Confirmo que recebi o pagamento presencialmente.').check();
+ await page.getByRole('button',{name:'Finalizar venda'}).click();
+ await expect(page.getByText('Venda registrada. Estoque atualizado.')).toBeVisible();
+ const link=await page.getByRole('link',{name:'Ver foto'}).first().getAttribute('href');
+ const image=await page.request.get(link);expect(image.status()).toBe(200);expect(image.headers()['content-type']).toBe('image/jpeg');
+ await page.goto('/pedidos');
+ await expect(page.getByText('Concluído',{exact:false}).first()).toBeVisible();
+ await page.goto('/notificacoes');
+ await expect(page.getByRole('heading',{name:'Notificações'})).toBeVisible();
  }finally{await context.close()}
 });

@@ -1,7 +1,7 @@
 import 'server-only';
 import sharp from 'sharp';
 import {tx,audit,id,OperationError,type Owner} from './operations';
-import {verifyReceiptTicket} from '../../../packages/core/src/receipt-ticket';
+import {verifyReceiptTicket} from './receipt-ticket';
 export async function attachReceipt(a:Owner,ticket:string,file:unknown){
  const t=verifyReceiptTicket(ticket,process.env.AUTH_SECRET??'');if(!t||t.tenant!==a.tenantId||t.actor!==a.id)throw new OperationError('QR expirado ou conta incorreta. Gere um novo comprovante no PDV.');
  if(!(file instanceof File)||file.size<4||file.size>750000||file.type!=='image/jpeg')throw new OperationError('Envie uma foto JPEG de até 750 KB.');

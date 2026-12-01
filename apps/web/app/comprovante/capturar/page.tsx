@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {auth} from '../../../auth';
 import {authEnabled} from '../../../lib/db';
-import {verifyReceiptTicket} from '../../../../../../packages/core/src/receipt-ticket';
+import {verifyReceiptTicket} from '../../../lib/receipt-ticket';
 import {ReceiptForm} from './receipt-form';
 export const dynamic='force-dynamic';
 export default async function Page({searchParams}:{searchParams:Promise<{ticket?:string}>}){
