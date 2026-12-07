@@ -1,0 +1,4 @@
+PGSERVICE=adega_backup
+BACKUP_DIR=/mnt/backup-externo/adega
+BACKUP_KEY_FILE=/etc/adega/backup.key
+15 3 * * * /bin/bash /opt/adega/scripts/backup.sh
