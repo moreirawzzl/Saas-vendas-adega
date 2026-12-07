@@ -8,6 +8,15 @@ openssl rand -hex 32 > "$BACKUP_KEY_FILE"
 for db in adega_test adega_restore_ci; do
  printf '[%s]\nhost=localhost\nport=5432\nuser=postgres\npassword=ephemeral-ci-only\ndbname=%s\n' "$db" "$db" >> "$PGSERVICEFILE"
 done
+# Use the same PostgreSQL image as the CI database for archive compatibility.
+for tool in pg_dump pg_restore; do
+ cat > "$BACKUP_DIR/$tool" <<'WRAPPER'
+#!/bin/bash
+exec docker run --rm -i --network host --user "$(id -u):$(id -g)" -v "$PGSERVICEFILE:/tmp/pg_service.conf:ro" -e PGSERVICEFILE=/tmp/pg_service.conf -e PGSERVICE postgres:16 "$(basename "$0")" "$@"
+WRAPPER
+ chmod +x "$BACKUP_DIR/$tool"
+done
+export PATH="$BACKUP_DIR:$PATH"
 export PGSERVICE=adega_test
 psql -X -v ON_ERROR_STOP=1 -c "CREATE DATABASE adega_restore_ci" -c "INSERT INTO app.tenant(id,slug,name) VALUES(gen_random_uuid(),'restore-ci','Teste')"
 file=$(bash scripts/backup.sh)
