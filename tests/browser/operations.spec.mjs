@@ -69,9 +69,11 @@ test('owner and seller complete actual browser flow with permission revocation',
  await page.getByRole('button',{name:'Confirmar estorno'}).click();
  await expect(page.getByText('Estorno registrado. Estoque e indicadores atualizados.')).toBeVisible();
  await page.goto('/estoque');
+
  await page.goto('/financeiro');
  await expect(page.locator('.kpi').filter({hasText:'Receita de vendas'}).locator('strong')).toHaveText(/R\$\s*0,00$/);
  await expect(page.locator('.kpi').filter({hasText:'Custo das mercadorias'}).locator('strong')).toHaveText(/R\$\s*0,00$/);
+ await page.goto('/estoque');
  await expect(page.locator('.kpi').filter({hasText:'Resultado estimado'}).locator('strong')).toHaveText(/R\$\s*0,00$/);
  await expect(page.getByRole('region',{name:'Saldo atual'}).getByRole('row').filter({hasText:'Refrigerante E2E'}).filter({hasText:'30'})).toHaveCount(1);
  await page.goto('/caixa');
