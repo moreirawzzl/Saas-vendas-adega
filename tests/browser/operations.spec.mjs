@@ -46,6 +46,10 @@ test('owner and seller complete actual browser flow with permission revocation',
  await employee.getByLabel('Confirmo que recebi o pagamento presencialmente.').check();
  await employee.getByRole('button',{name:'Finalizar venda'}).click();
  await expect(employee.getByText('Venda registrada. Estoque atualizado.')).toBeVisible();
+ await page.goto('/financeiro');
+ await expect(page.locator('.kpi').filter({hasText:'Receita de vendas'}).locator('strong')).toHaveText(/R\$\s*10,00$/);
+ await expect(page.locator('.kpi').filter({hasText:'Custo das mercadorias'}).locator('strong')).toHaveText(/R\$\s*6,00$/);
+ await expect(page.locator('.kpi').filter({hasText:'Resultado estimado'}).locator('strong')).toHaveText(/R\$\s*4,00$/);
  await employee.goto('/minhas-vendas');
  await expect(employee.getByRole('row').filter({hasText:'Concluída'})).toHaveCount(1);
  await page.goto('/estoque');
@@ -65,6 +69,10 @@ test('owner and seller complete actual browser flow with permission revocation',
  await page.getByRole('button',{name:'Confirmar estorno'}).click();
  await expect(page.getByText('Estorno registrado. Estoque e indicadores atualizados.')).toBeVisible();
  await page.goto('/estoque');
+ await page.goto('/financeiro');
+ await expect(page.locator('.kpi').filter({hasText:'Receita de vendas'}).locator('strong')).toHaveText(/R\$\s*0,00$/);
+ await expect(page.locator('.kpi').filter({hasText:'Custo das mercadorias'}).locator('strong')).toHaveText(/R\$\s*0,00$/);
+ await expect(page.locator('.kpi').filter({hasText:'Resultado estimado'}).locator('strong')).toHaveText(/R\$\s*0,00$/);
  await expect(page.getByRole('region',{name:'Saldo atual'}).getByRole('row').filter({hasText:'Refrigerante E2E'}).filter({hasText:'30'})).toHaveCount(1);
  await page.goto('/caixa');
  await expect(page.getByText(/R\$\s*50,00/).first()).toBeVisible();
